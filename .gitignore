@@ -1,0 +1,4 @@
+# Raw grader logs and AmaliTech documents stay local; only the distilled skill is shared.
+inbox/**
+!inbox/**/
+!inbox/**/.gitkeep

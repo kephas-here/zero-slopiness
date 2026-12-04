@@ -1,0 +1,209 @@
+{
+  "_comment": "Line-level patterns for scripts/Scan.java (Java regex syntax). The trainer adds patterns here when a grader complaint can be caught mechanically. Fields: id, severity (high|medium|low), description, regex, optional ignore_case, optional extensions (list of '.ext' or file names), optional source (R-rule or standards section).",
+  "patterns": [
+    {
+      "id": "todo-marker",
+      "severity": "high",
+      "description": "Unfinished-work marker left in",
+      "regex": "\\b(TODO|FIXME|XXX|HACK)\\b"
+    },
+    {
+      "id": "not-implemented",
+      "severity": "high",
+      "description": "Stub or unimplemented code",
+      "regex": "(NotImplementedError|[Nn]ot implemented|unimplemented!\\(|todo!\\(|throw new UnsupportedOperationException\\(\\))"
+    },
+    {
+      "id": "hardcoded-secret",
+      "severity": "high",
+      "description": "Possible hardcoded secret",
+      "regex": "(api[_-]?key|secret|passwd|password|token)\\s*[:=]\\s*['\"][^'\"\\s]{6,}['\"]",
+      "ignore_case": true
+    },
+    {
+      "id": "empty-catch",
+      "severity": "high",
+      "description": "Empty catch block swallows the exception (standards §6.1)",
+      "regex": "catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}",
+      "extensions": [".java", ".kt", ".js", ".ts", ".cs"]
+    },
+    {
+      "id": "generic-exception",
+      "severity": "high",
+      "description": "Generic exception with no context or cause (standards §6.3)",
+      "regex": "new (Runtime)?Exception\\(\\s*(\"(Error|error|Exception|Something went wrong|An error occurred)\")?\\s*\\)",
+      "extensions": [".java", ".kt"]
+    },
+    {
+      "id": "console-output",
+      "severity": "medium",
+      "description": "Console output in code; use a logger for events and failures, stdout only for required output (R4)",
+      "regex": "(System\\.(out|err)\\.print|\\.printStackTrace\\(\\))",
+      "extensions": [".java", ".kt"],
+      "source": "R4"
+    },
+    {
+      "id": "floating-point-money",
+      "severity": "medium",
+      "description": "double/float for money or points; use BigDecimal or integer units (R3)",
+      "regex": "\\b(double|float)\\s+\\w*(price|amount|total|balance|cost|money|points|fee|salary|discount|multiplier|subtotal|tax)\\w*",
+      "ignore_case": true,
+      "extensions": [".java", ".kt"],
+      "source": "R3"
+    },
+    {
+      "id": "wildcard-import",
+      "severity": "medium",
+      "description": "Wildcard import (standards §11.1)",
+      "regex": "^\\s*import\\s+(static\\s+)?[\\w.]+\\.\\*;",
+      "extensions": [".java"]
+    },
+    {
+      "id": "unbraced-control",
+      "severity": "medium",
+      "description": "if/for/while without braces (standards §11.1)",
+      "regex": "^\\s*(\\}\\s*)?(if|else if|for|while)\\s*\\(.*\\)\\s*[^\\s{].*;\\s*$",
+      "extensions": [".java"]
+    },
+    {
+      "id": "raw-thread",
+      "severity": "medium",
+      "description": "Raw Thread; use an ExecutorService (standards §5.1)",
+      "regex": "new Thread\\(",
+      "extensions": [".java"]
+    },
+    {
+      "id": "member-prefix",
+      "severity": "medium",
+      "description": "Hungarian or member prefix in a name (standards §3.5)",
+      "regex": "\\b(private|protected|public)\\s+[\\w<>\\[\\],\\s]*\\s(m_|s_|_)[a-zA-Z]\\w*\\s*[;=]",
+      "extensions": [".java"]
+    },
+    {
+      "id": "ignored-exception-comment",
+      "severity": "medium",
+      "description": "Comment suggests an exception is being ignored (standards §6.1)",
+      "regex": "//\\s*(ignore|ignored|do nothing|swallow|nothing to do)\\b",
+      "ignore_case": true,
+      "extensions": [".java", ".kt", ".js", ".ts"]
+    },
+    {
+      "id": "null-unsafe-cause-message",
+      "severity": "medium",
+      "description": "getCause().getMessage() can be null or NPE; fall back to the cause's class name (R19)",
+      "regex": "getCause\\(\\)\\.getMessage\\(\\)",
+      "extensions": [".java", ".kt"],
+      "source": "R19"
+    },
+    {
+      "id": "relative-file-path",
+      "severity": "medium",
+      "description": "Hard-coded relative path; breaks from another working directory. Inject it, or use @TempDir in tests (R7, R20)",
+      "regex": "(Path\\.of|Paths\\.get|new File)\\(\\s*\"(?![A-Za-z]:|/)[^\"]+\"",
+      "extensions": [".java", ".kt"],
+      "source": "R7, R20"
+    },
+    {
+      "id": "placeholder-text",
+      "severity": "medium",
+      "description": "Placeholder or template text",
+      "regex": "(lorem ipsum|your[-_ ]?name|your[-_ ]?email|your[-_ ]?username|changeme|<insert|\\[insert|replace (this|me)|project[-_ ]?name here)",
+      "ignore_case": true
+    },
+    {
+      "id": "personal-path",
+      "severity": "medium",
+      "description": "Machine-specific absolute path; scrub committed logs and outputs (R12)",
+      "regex": "([A-Za-z]:\\\\Users\\\\|[A-Za-z]:/Users/|/Users/[a-zA-Z]|/home/[a-zA-Z])",
+      "source": "R12"
+    },
+    {
+      "id": "debug-output",
+      "severity": "medium",
+      "description": "Debug output left in code",
+      "regex": "(console\\.(log|debug)\\(|\\bdebugger;|var_dump\\(|\\bdd\\()",
+      "extensions": [".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".php"]
+    },
+    {
+      "id": "ai-tell-phrase",
+      "severity": "medium",
+      "description": "Phrase that reads as unedited AI output",
+      "regex": "(as an ai|i hope this helps|certainly!|here'?s the (updated|revised|complete)|feel free to|\\bdelve\\b|seamless(ly)?|robust and scalable|cutting[- ]edge|comprehensive solution|in today'?s (fast-paced|digital))",
+      "ignore_case": true
+    },
+    {
+      "id": "generic-package",
+      "severity": "low",
+      "description": "Package not rooted in the project (R14, standards §3.5)",
+      "regex": "^package\\s+(enums|exception|exceptions|model|models|service|services|util|utils|main|app)\\s*;",
+      "extensions": [".java"],
+      "source": "R14"
+    },
+    {
+      "id": "type-check",
+      "severity": "low",
+      "description": "Possible residual type check; can a subtype method do this? (R8)",
+      "regex": "(\\binstanceof\\b|getType\\(\\)\\s*==|getType\\(\\)\\.equals)",
+      "extensions": [".java"],
+      "source": "R8"
+    },
+    {
+      "id": "single-letter-name",
+      "severity": "low",
+      "description": "Single-letter parameter or local; use a full word (R16, standards §3.1)",
+      "regex": "\\b(Path|File|String(\\[\\])?|List<[^>]*>|Map<[^>]*>|Set<[^>]*>|Optional<[^>]*>|BigDecimal|BufferedReader|Reader|Scanner|int|long|double)\\s+[a-hl-z]\\s*[=;,)]",
+      "extensions": [".java"],
+      "source": "R16"
+    },
+    {
+      "id": "large-repeated-test",
+      "severity": "low",
+      "description": "Large @RepeatedTest count; slow and timing-dependent. One deterministic run plus a small repeat (R20)",
+      "regex": "@RepeatedTest\\(\\s*([2-9]\\d|\\d{3,})",
+      "extensions": [".java"],
+      "source": "R20"
+    },
+    {
+      "id": "noise-word-name",
+      "severity": "low",
+      "description": "Noise word in a type name (standards §3.5)",
+      "regex": "\\b(class|interface|record|enum)\\s+\\w*(Info|Data|Manager|Object)\\b",
+      "extensions": [".java"]
+    },
+    {
+      "id": "multi-variable-declaration",
+      "severity": "low",
+      "description": "Several variables in one declaration (standards §11.1)",
+      "regex": "^\\s*(int|long|short|double|float|char|boolean|String|var)\\s+\\w+(\\s*=\\s*[^,;()]+)?\\s*,\\s*\\w+\\s*(=|;|,)",
+      "extensions": [".java"]
+    },
+    {
+      "id": "line-too-long",
+      "severity": "low",
+      "description": "Line over 100 characters (standards §11.1)",
+      "regex": "^.{101,}$",
+      "extensions": [".java"]
+    },
+    {
+      "id": "banner-comment",
+      "severity": "low",
+      "description": "Banner or positional marker comment (standards §10.3)",
+      "regex": "^\\s*(//|/\\*|\\*)\\s*[/=*#\\-]{10,}",
+      "extensions": [".java", ".kt", ".js", ".ts", ".cs", ".go"]
+    },
+    {
+      "id": "journal-comment",
+      "severity": "low",
+      "description": "Dated journal comment; git holds history (standards §10.2)",
+      "regex": "^\\s*(//|\\*|#)\\s*\\d{4}-\\d{2}-\\d{2}\\s*:",
+      "extensions": [".java", ".kt", ".js", ".ts", ".py", ".cs"]
+    },
+    {
+      "id": "python-print",
+      "severity": "low",
+      "description": "print() in Python code: fine in a CLI, sloppy in library or web code",
+      "regex": "^\\s*print\\(",
+      "extensions": [".py"]
+    }
+  ]
+}
