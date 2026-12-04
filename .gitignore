@@ -2,3 +2,6 @@
 inbox/**
 !inbox/**/
 !inbox/**/.gitkeep
+
+# Local agent settings and launch configs.
+/.claude/

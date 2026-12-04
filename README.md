@@ -86,4 +86,5 @@ CLAUDE.md                         points Claude Code at TRAINING.md in this repo
 inbox/                            local only: new grader logs and docs
 install.ps1, install.sh           installers for people without Node
 CHANGELOG.md                      what each training round changed
+site/                             the landing page (Next.js); see site/README.md
 ```
