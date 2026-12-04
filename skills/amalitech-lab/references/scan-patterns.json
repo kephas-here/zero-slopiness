@@ -159,7 +159,7 @@
       "id": "single-letter-name",
       "severity": "low",
       "description": "Single-letter parameter or local; use a full word (R16, standards §3.1)",
-      "regex": "\\b(Path|File|String(\\[\\])?|List<[^>]*>|Map<[^>]*>|Set<[^>]*>|Optional<[^>]*>|BigDecimal|BufferedReader|Reader|Scanner|int|long|double)\\s+[a-hl-z]\\s*[=;,)]",
+      "regex": "\\b(Path|File|String(\\[\\])?|List<[^>]*>|Map<[^>]*>|Set<[^>]*>|Optional<[^>]*>|BigDecimal|BufferedReader|Reader|Scanner|int|long|double)\\s+[a-hl-z]\\s*[=;,):]",
       "extensions": [".java"],
       "source": "R16"
     },
