@@ -56,6 +56,7 @@ public class Scan {
     private static final Pattern COMMIT_PREFIX = Pattern.compile("^\\w+(\\([^)]*\\))?!?:\\s*");
     private static final Pattern CONVENTIONAL_COMMIT = Pattern.compile(
             "^(feat|fix|refactor|test|tests|docs|build|chore|perf|style|ci|revert)(\\([^)]*\\))?!?:\\s");
+    private static final String ATTRIBUTION_RULE_ID = "ai-attribution";
     private static final int MAX_SUBJECT_LENGTH = 72;
     private static final int MIN_COMMITS_FOR_PREFIX_CHECK = 3;
     private static final double CONVENTIONAL_SHARE_REQUIRED = 0.8;
@@ -64,11 +65,17 @@ public class Scan {
     private static final int GIT_LOG_DEPTH = 50;
     private static final Map<String, Integer> SEVERITY_RANK = Map.of("high", 0, "medium", 1, "low", 2);
 
-    record Rule(String id, String severity, String description, Pattern regex, List<String> extensions) {
+    record Rule(String id, String severity, String description, Pattern regex, List<String> extensions,
+                List<String> excludedPrefixes) {
         boolean appliesTo(Path file) {
-            return extensions.isEmpty()
+            String name = file.getFileName().toString();
+            String lowerName = name.toLowerCase(Locale.ROOT);
+            boolean excluded = excludedPrefixes.stream()
+                    .anyMatch(prefix -> lowerName.startsWith(prefix.toLowerCase(Locale.ROOT)));
+            boolean extensionMatches = extensions.isEmpty()
                     || extensions.contains(extensionOf(file))
-                    || extensions.contains(file.getFileName().toString());
+                    || extensions.contains(name);
+            return !excluded && extensionMatches;
         }
     }
 
@@ -116,7 +123,7 @@ public class Scan {
         for (Path file : files) {
             scanFile(file, rules);
         }
-        checkGitHistory();
+        checkGitHistory(rules);
         findings.sort(Comparator
                 .comparing((Finding f) -> SEVERITY_RANK.getOrDefault(f.severity(), 9))
                 .thenComparing(Finding::check)
@@ -236,11 +243,12 @@ public class Scan {
         }
     }
 
-    private void checkGitHistory() {
+    private void checkGitHistory(List<Rule> rules) {
         if (!Files.isDirectory(root.resolve(".git"))) {
             return;
         }
-        List<String> subjects = gitLogSubjects();
+        checkCommitAttribution(rules);
+        List<String> subjects = gitLog("%s");
         checkConventionalPrefixes(subjects);
         Map<String, String> seen = new HashMap<>();
         for (String subject : subjects) {
@@ -282,15 +290,28 @@ public class Scan {
         }
     }
 
-    private List<String> gitLogSubjects() {
+    /** Applies the ai-attribution pattern to full commit messages, where trailers live. */
+    private void checkCommitAttribution(List<Rule> rules) {
+        rules.stream().filter(rule -> rule.id().equals(ATTRIBUTION_RULE_ID)).findFirst().ifPresent(rule -> {
+            for (String line : gitLog("%B")) {
+                if (rule.regex().matcher(line).find()) {
+                    addGit("ai-attribution-commit", "high",
+                            "AI attribution in a commit message; reword the commit and force-push (zero-attribution rule)",
+                            line);
+                }
+            }
+        });
+    }
+
+    private List<String> gitLog(String format) {
         try {
             Process git = new ProcessBuilder("git", "-C", root.toString(), "log",
-                    "--format=%s", "-n", String.valueOf(GIT_LOG_DEPTH))
+                    "--format=" + format, "-n", String.valueOf(GIT_LOG_DEPTH))
                     .redirectErrorStream(true).start();
-            List<String> subjects = new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8)
+            List<String> lines = new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8)
                     .lines().filter(l -> !l.isBlank()).toList();
             boolean finished = git.waitFor(10, TimeUnit.SECONDS);
-            return finished && git.exitValue() == 0 ? subjects : List.of();
+            return finished && git.exitValue() == 0 ? lines : List.of();
         } catch (IOException e) {
             return List.of();
         } catch (InterruptedException e) {
@@ -381,15 +402,19 @@ public class Scan {
         for (Object entry : (List<?>) ((Map<?, ?>) parsed).get("patterns")) {
             Map<?, ?> rule = (Map<?, ?>) entry;
             int flags = Boolean.TRUE.equals(rule.get("ignore_case")) ? Pattern.CASE_INSENSITIVE : 0;
-            List<String> extensions = new ArrayList<>();
-            if (rule.get("extensions") instanceof List<?> list) {
-                list.forEach(e -> extensions.add((String) e));
-            }
             rules.add(new Rule((String) rule.get("id"), (String) rule.get("severity"),
                     (String) rule.get("description"), Pattern.compile((String) rule.get("regex"), flags),
-                    extensions));
+                    stringList(rule.get("extensions")), stringList(rule.get("exclude_files"))));
         }
         return rules;
+    }
+
+    private static List<String> stringList(Object value) {
+        List<String> strings = new ArrayList<>();
+        if (value instanceof List<?> list) {
+            list.forEach(item -> strings.add((String) item));
+        }
+        return strings;
     }
 
     /** The source launcher compiles into memory, so fall back to likely locations of the patterns file. */

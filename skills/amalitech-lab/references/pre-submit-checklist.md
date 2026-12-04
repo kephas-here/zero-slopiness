@@ -51,6 +51,7 @@ The grader gives one pass only, so this checklist is the real final review.
 - [ ] Build file committed with pinned versions
 - [ ] No committed artefacts with absolute local paths (`C:\Users`, `/home/`, `/Users/`)
 - [ ] No noise commits (duplicate "refresh output", rename-only, "fix typo"); squashed before pushing
+- [ ] Zero AI attribution in commits, PR text, code, or docs (no Co-Authored-By AI trailers, no "Generated with"); AI use appears only in AI-USAGE.md
 - [ ] Every commit has a conventional prefix (`feat:`, `fix:`, `docs:` ...) and a subject of 72 characters or fewer
 
 ## Verification

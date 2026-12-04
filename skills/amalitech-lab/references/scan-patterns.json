@@ -1,5 +1,5 @@
 {
-  "_comment": "Line-level patterns for scripts/Scan.java (Java regex syntax). The trainer adds patterns here when a grader complaint can be caught mechanically. Fields: id, severity (high|medium|low), description, regex, optional ignore_case, optional extensions (list of '.ext' or file names), optional source (R-rule or standards section).",
+  "_comment": "Line-level patterns for scripts/Scan.java (Java regex syntax). The trainer adds patterns here when a grader complaint can be caught mechanically. Fields: id, severity (high|medium|low), description, regex, optional ignore_case, optional extensions (list of '.ext' or file names), optional exclude_files (file-name prefixes to skip, case-insensitive), optional source (R-rule or standards section).",
   "patterns": [
     {
       "id": "todo-marker",
@@ -19,6 +19,14 @@
       "description": "Possible hardcoded secret",
       "regex": "(api[_-]?key|secret|passwd|password|token)\\s*[:=]\\s*['\"][^'\"\\s]{6,}['\"]",
       "ignore_case": true
+    },
+    {
+      "id": "ai-attribution",
+      "severity": "high",
+      "description": "AI attribution in the repo; remove it (zero-attribution rule). AI use belongs only in AI-USAGE.md",
+      "regex": "(co-authored-by:.*(claude|anthropic|openai|chatgpt|gpt|copilot|codex|cursor|gemini|kiro|\\bai\\b)|(generated|written|created) (with|by|using) \\[?(claude|chatgpt|gpt|copilot|codex|cursor|gemini|kiro|an? ai|ai)\\b|noreply@anthropic\\.com|\\x{1F916})",
+      "ignore_case": true,
+      "exclude_files": ["AI-USAGE", "AI_USAGE", "AI-USE"]
     },
     {
       "id": "empty-catch",

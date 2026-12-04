@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 (zero attribution)
+- Zero AI attribution rule in SKILL.md: no AI trailers, "Generated with" lines or AI mentions in commits, PRs, code or docs; AI use is disclosed only in AI-USAGE.md.
+- Scanner: `ai-attribution` file pattern (AI-USAGE.md exempt) and a full commit-message check for attribution trailers.
+- Checklist: zero-attribution check.
+
 ## 2026-12-04 (round 2)
 - Processed grader log: `2026-12-04-cannery-tally-lab.md`.
 - `grader-profile.md`: third report fits the inferred weights; the grader checks internal consistency, testability, and README vs. evidence files.
