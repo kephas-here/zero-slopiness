@@ -79,8 +79,18 @@ The user may call this skill with a command, for example `/amalitech-lab scan` o
 Act as the Professional Hygiene Check. The output has two jobs that pull in different directions, so keep them separate: **predict the score honestly** (calibrated to real reports) and **list findings strictly** (the grader samples, so anything left unfixed may be the thing it cites next time).
 
 1. Read `grader-profile.md`, especially **Scoring model**. Run `trace`, `scan`, and `standards` (without fixing). Read the README the way the grader does: check every claim, number, tree, and link against the repo, and look for admitted weaknesses and contradictions.
-2. **Pick the categories.** The seven core categories always apply. Add Security & data protection when the code takes external input or holds personal or financial data; add Configuration & dependency hygiene when there's notable build config (coverage/mutation tools, many dependencies, committed artefacts).
-3. **Set levels: default Level 1.** Every real report so far has been Level 1 in every category, even with real issues present. Go above Level 1 only for a severe failure in that category: a missing requirement or deliverable, a build or test suite that doesn't run, a crash on the main path, a secret committed, or no tests at all. Mark any level above 1 as an estimate, since no report has shown one yet.
+2. **Pick the categories** from the profile's table: the seven core ones, Configuration & dependency hygiene when there's a build file or config, Security & data protection when the code handles external input, personal or financial data, or deployment, and API & database hygiene when it serves HTTP endpoints or uses a database.
+3. **Set a level per category: 0, 1 or 2.**
+   - **Level 0 (category left out)** when, after a real look, you can't name anything specific the grader could cite in it. This is common for Structure, Error handling, Build and Documentation on well-built work. Readability, Correctness, Test hygiene and Configuration have never been at 0, so keep them at 1 unless the code is spotless.
+   - **Level 1** for ordinary lapses, however many.
+   - **Level 2** when the category's findings include something provably wrong (see the profile's Level 2 triggers):
+   - a **verifiable contradiction** between README/analysis docs, config and commit messages (a number or version that differs between files). One contradiction can lift Configuration, Build and Documentation together;
+   - a **false technical claim** in an analysis or diagnosis doc (Correctness and Documentation);
+   - an **admitted but unguarded defect** (README says it overflows/breaks, code has no guard) (Correctness);
+   - **error paths that report the wrong error**: runtime exceptions as control flow, validation in the wrong order, timeout reported as a generic failure (Correctness);
+   - **broken builds in the history**: commits that repair a malformed pom or a syntax error, or mislabelled prefixes (Build);
+   - **coarse error handling**: broad catches that swallow the error, silenced logging (Error handling).
+   Go to Level 3 or higher only for a severe failure: a missing requirement or deliverable, a build or test suite that doesn't run, a crash on the main path, a secret committed, or no tests at all; mark that as an estimate, since no report has shown one.
 4. **Predicted penalty** = sum over categories of level × the category's unit points from the profile. Show it as one number at the top, with the categories that drive it.
 5. **Findings, in the grader's format,** one entry per category:
    ```
@@ -90,7 +100,8 @@ Act as the Professional Hygiene Check. The output has two jobs that pull in diff
    ```
    List first the 2–3 findings per category that match rules the grader has already cited (R-rules with `Seen` ≥ 1): these are the likely citations. Then, under **Other risks**, list everything else (standards violations, inaccurate claims, gaps the grader hasn't cited yet) marked "not cited yet". Never drop a real finding just because it won't change the score.
 6. Tie each finding to an R-rule or § where one applies.
-7. End with the fixes that would remove the most findings (prefer one change that clears several categories), in order. Say plainly that the predicted score is unlikely to move much while every category stays at Level 1: fixes reduce what the grader can cite, which matters to the lead reading it, not necessarily the number.
+7. End with the fixes that would lower the score most, in order: **Level 2 triggers first** (each saves that category's weight again; one contradiction can cost three categories), then **categories close to Level 0** (clear the last one or two findings so the category drops out: Structure or Error handling saves 0.94, Build or Docs 0.47), then changes that clear several categories at once.
+8. **Check the rubric side too** (see the profile's "The final grade"): every deliverable linked and short enough to be read whole, the "one improvement beyond the brief" named under its own heading, behaviour deviations listed, and the original program kept in the repo when the brief asks for preserved behaviour.
 
 ### readme
 1. Read the code, config, and brief. Run the build and tests if possible to confirm commands and numbers.
@@ -111,7 +122,7 @@ Act as the Professional Hygiene Check. The output has two jobs that pull in diff
 3. `fix`.
 4. `readme` (or check the existing one against step 2 of that command), then `ai-log`.
 5. Go through `pre-submit-checklist.md` item by item against the actual files.
-6. `grade`, and report the result plus anything you couldn't verify. Tell the user it's ready for the real check only when the mock grade has nothing above Level 1 left to fix.
+6. `grade`, and report the result plus anything you couldn't verify. Tell the user it's ready for the real check only when the mock grade has no Level 2 left and every category that could reach Level 0 has been emptied.
 
 ## Core rules (always apply)
 

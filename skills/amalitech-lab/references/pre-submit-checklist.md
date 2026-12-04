@@ -62,3 +62,26 @@ The grader gives one pass only, so this checklist is the real final review.
 - [ ] Every rule in `grader-rules.md` with severity high was checked explicitly
 
 <!-- Trainer appends checks below this line when new high-frequency rules appear -->
+
+## Level 2 traps (each one costs a category double; see grader-profile.md)
+- [ ] Every number, version and setting in README, analysis docs and commit messages matches the file that defines it (pom thresholds, Java release, test counts) (R21)
+- [ ] Every technical claim in DIAGNOSIS/ANALYSIS was reproduced; nothing impossible for the type (NaN on BigDecimal), nothing "not confirmed" (R22)
+- [ ] Every weakness the README admits is either fixed or guarded in code with a named exception (R2, R3)
+- [ ] Input is validated before use (field count, then type, then values); no runtime exceptions caught as control flow; timeouts reported as timeouts (R23)
+- [ ] No narrowing `intValue()`/`longValue()`; sums that can grow use `Math.addExact` (R3)
+- [ ] Catches are narrow, log the cause once, and domain exceptions have their own base class (R24)
+- [ ] `mvn verify` ran before every commit; no "fix malformed pom" / "fix syntax" commits; prefixes accurate (`docs:` for README, `chore:` for .gitignore); one concern per commit (R13)
+
+## Emptying categories (Level 0 = the category is left out)
+- [ ] Formatter run on every file; no trailing whitespace, doubled blank lines, or blank lines at end of file; sibling classes have consistent modifiers (`final`/`sealed`) (R27, R30)
+- [ ] Entities take their ids from outside; no `UUID.randomUUID()` in the model (R27)
+- [ ] Paths and limits are named constants with an override (argument or property); business numbers live together in config (R7, R17)
+- [ ] Failure tests assert your own messages and fields; JDK exceptions by type only; no test of behaviour the interface doesn't promise; no `System.setOut`; no test reading committed `data/` (R20, R26)
+- [ ] Personal fields masked in `toString()` and logs; no getter hands out a whole history (R28)
+- [ ] One build path only: Maven wired into the README, or no pom; commands portable (no Windows `;` classpath) (R1, R11)
+
+## Rubric (final grade = rubric − sloppiness)
+- [ ] Each deliverable is short enough to be read whole, and its key conclusions are repeated in the README (R29)
+- [ ] "The one improvement beyond the brief" has its own heading and business justification (R29)
+- [ ] Deliberate behaviour deviations are listed; the original program is in the repo with a run command (R29)
+- [ ] Evidence files have the command and date; no template placeholders; every referenced image is committed (R1)

@@ -1,53 +1,74 @@
 # How the Sloppiness Checker Grades
 
 What we know about the AmaliTech "Professional Hygiene Check" from real reports. Maintained by the trainer; update it when a new log shows something different.
-Evidence so far: 4 reports across 3 Java labs (2026-12-04); one lab was graded twice with identical findings.
+Evidence so far: 10 reports (2026-11-26 to 2026-12-04): 9 Java across 3 labs (cannery tally, loyalty points, pharmacy) from 2 students, plus 1 Python/shell DevOps lab (realty). One submission was graded twice with identical findings. 4 reports have Level 2 categories; 2 omit categories entirely.
 
-## Report format
-- Titled "Professional Hygiene Check", with a total **sloppiness penalty** (seen: −5.64, −6.59, −5.18 twice).
-- One entry per category: a sloppiness level, a points deduction, a one-line summary, then 2–3 specific findings with `file:line`.
+## The final grade
+- **Final = rubric subtotal − sloppiness penalty** (seen: 96.00 − 7.53 = 88.47; 84.20 − 3.76 = 80.44). The rubric is out of 100, with criteria taken from the brief's deliverables (diagnosis/analysis, structure/refactoring, design reasoning, behaviour preservation, tests, "one improvement beyond the brief"). So sloppiness costs real marks, typically 3–10.
+- **The rubric grader marks only what it can read.** It said several times that a file "was not provided" or "appears truncated in the supplied artifact" (ANALYSIS.md, DESIGN_NOTES.md, the tail of a test class) and held marks back ("grade should be set after reading ANALYSIS.md"). Keep deliverable files short and focused, put the essential reasoning in the README as well (it is always read), and link every deliverable from the README.
+- **It wants required items named explicitly.** "Does not explicitly designate and justify one of these as 'the one improvement'" cost 40% of that criterion. Give each required item its own heading using the brief's wording.
+- **"Behaves exactly as before" is read literally.** Added validation that changes behaviour cost marks unless flagged as a deliberate deviation. List every deviation, and keep the original program in the repo (e.g. `docs/original/`, or a tag), so a reviewer can run old and new side by side. A `git worktree add <sha>` instruction was cited as not reproducible.
+
+## Sloppiness report format
+- Titled "Professional Hygiene Check" / "Sloppiness penalty", with a total (seen: −3.29, −3.76, −5.18 twice, −5.64, −6.59 twice, −7.53, −9.41, −9.88).
+- One entry per category *with findings*: a level, a points deduction, a one-line summary, then 2–4 specific findings with `file:line` or "Recent commits".
 - **You get one pass.** The report ends with "this pass has now been used". Self-grade thoroughly before using it.
 
-## Categories and Level-1 deductions seen
+## Categories and weights
 
-| Category | Level 1 deduction | Inferred weight |
+| Category | Level 1 deduction | Weight |
 |---|---|---|
 | Readability & naming | −0.47 | 1x |
 | Structure & architecture | −0.94 | 2x |
 | Correctness & robustness | −0.94 | 2x |
 | Error handling & observability | −0.94 | 2x |
 | Security & data protection | −1.41 | 3x |
+| API & database hygiene | −0.94 | 2x |
 | Test hygiene | −0.94 | 2x |
 | Configuration & dependency hygiene | −0.47 | 1x |
 | Build, delivery & version control | −0.47 | 1x |
 | Documentation & completeness | −0.47 | 1x |
 
-Weights are inferred (multiples of 0.47), not confirmed; all four reports fit them. The categories present vary per lab: the seven core ones (all except Security and Configuration) appeared every time, Security in one lab, Configuration in another.
+Weights are inferred (multiples of 0.4706) and fit all 10 reports; Level 2 costs exactly twice Level 1. Security appears when the code handles external input, personal or financial data, or deployment; API & database hygiene appears when the project serves HTTP endpoints or uses a database (seen once, in the web/DevOps lab).
 
 ## Scoring model (use for predictions)
 
-- **Unit ≈ 0.4706 pts.** Each category costs `level × weight` units; the total is units × 0.4706, rounded to two decimals. Check: 11 units = 5.18, 12 = 5.65, 14 = 6.59, matching the reports. (The rounded per-category values sum to 5.17 for an 11-unit report; the report says 5.18 because it rounds the total, not each line.)
-- **Every category has been Level 1 in every report**, including on code with dozens of unbraced `if`s, long lines, and a false README claim. No report has shown Level 0 (a category with no deduction) or Level 2 yet, so neither is predictable.
-- **So the penalty mostly depends on which categories apply, not on how clean the code is:**
-  - 7 core categories at Level 1 = 11 units = **−5.18**
-  - plus Configuration & dependency hygiene (1 unit) = **−5.65**
-  - plus Security & data protection (3 units) = **−6.59**
+- **Unit ≈ 0.4706 pts.** Each category costs `level × weight` units; the total is units × 0.4706, rounded to two decimals. Checked against every report: 7 units = 3.29, 8 = 3.76, 11 = 5.18, 12 = 5.65, 14 = 6.59, 16 = 7.53, 20 = 9.41, 21 = 9.88.
+- **Level 0 exists: a category with nothing worth citing is left out of the report.** Two well-built Java submissions listed only 5 categories:
+  - −3.29: a modular, packaged cannery rebuild (packages per layer, `@TempDir` tests, one composition root, conventional commits). It had no Structure, Error handling or Documentation entry.
+  - −3.76: a loyalty refactor (injected policies, single composition root, BigDecimal, parameterised tests). It had no Structure, Build or Documentation entry.
+  So **clean work does lower the number**, and Structure, Error handling, Build and Documentation can all be cleared. Readability, Correctness, Test hygiene and Configuration were present in all 10 reports; treat them as the floor.
+- **Level 1** is the usual level for a category with ordinary lapses (style, a missing null message, a magic constant), however many there are.
+- **Level 2 needs something provably wrong**, not just untidy. Triggers seen:
+  - **A verifiable contradiction** between files: `pom.xml` `mutationThreshold` 80 vs README 90 vs a commit claiming it was set. That one put **Configuration, Build and Documentation all at Level 2**.
+  - **A false technical claim** in an analysis doc ("BigDecimal NaN is silently accepted"), cited under Correctness and Documentation.
+  - **An admitted but unguarded defect:** the README admitted `intValue()` overflows, and the code had no guard (Correctness).
+  - **Error paths that report the wrong error:** runtime exceptions as control flow, parse before type check, timeout reported as a generic failure (Correctness).
+  - **Broken builds in the history:** "fix: correct malformed pom.xml", "fix: remove extra braces" (a syntax error reached a commit), plus mislabelled prefixes (`refactor:` for README and .gitignore changes). This put **Build at Level 2**.
+  - **Coarse error handling:** `except Exception` that swallows the error into a bare 500, a silenced logger, no distinction between failure kinds (Error handling, Python lab).
+  - **Unguarded failure paths in scripts and handlers:** a `find -delete` with no directory guard, a log write after the response is sent, a dict key assumed present (Correctness, Python lab).
+  - A truncated README table row sat alongside the contradictions in one Level 2 Documentation entry.
+- **Predicting:** list the categories that apply. Put a category at **0** when you can't find anything specific to cite in it after a real look, at **1** for ordinary lapses, and at **2** when it has a trigger above. Sum `level × weight` units.
+  - Reference points: an excellent Java lab is about 7–8 units (−3.3 to −3.8); a typical decent one is 11–12 (−5.2 to −5.7); add 3 for Security; each Level 2 adds that category's weight again.
 - **It's consistent.** The same unchanged code graded twice gave identical findings, wording and penalty. So a mock grade can be compared with a real one meaningfully.
-- **Fixes reduce what it can cite; whether they change the number is unknown.** No lab has been re-graded after fixes yet. Treat fixes as protecting the review a lead reads, and as insurance against Level 2. A re-grade after fixes is the evidence that would settle this.
-- **It samples.** It cites 2–3 findings per category and stops; real issues it skipped once (missing braces, a false README claim, unvalidated records) can be cited next time.
-- When a report shows a Level 0 or Level 2, record what triggered it here; that's the most valuable evidence we're missing.
+- **Fixes move the score** when they clear a Level 2 or empty a category entirely. One student's cannery lab went from −6.59 (Correctness Level 2) to about −5.6 after fixing the parse and timeout paths (user's recollection; −5.59 isn't a whole number of units, so probably −5.65). The modular rebuild of the same lab scored −3.29.
+- **It samples.** It cites 2–4 findings per category; real issues it skipped once can be cited next time. It will also cite things it calls "acceptable for a lab" or "correct", so a category is only safe when nothing is left to say.
 
 ## How it behaves
-- **It always finds something in each category**, even on strong work (every report praises the work and still deducts in every category). It will even list something it calls "acceptable" or "fine". The goal is to get each category to the lowest level and leave it nothing real to cite.
-- **It checks consistency inside the code, not just against standards.** One `Path f` among full-word names, or one format string duplicated in two classes, gets cited because it breaks the code's own pattern.
-- **It looks at testability.** Hard-wired `System.out`, static paths, and static global counters get flagged because they make the code hard to test.
-- **It cross-checks the README against evidence files** (e.g. `evidence/*.txt`): tables and numbers must appear in the files they cite, and claims like "see git log" must be verifiable offline.
-- **It reads the README as evidence and cross-examines every claim.** Most findings cite `README.md:<line>`. If the README claims something (validation everywhere, behaves the same, no class changes), the grader checks it, and deducts when it can't confirm it or the README contradicts itself.
-- **It may see truncated source files** ("cannot verify subclass bodies"). When it can't see the code, it falls back on the README. So the README should explicitly state the things it can't verify from code: where validation happens, where the logging boundary is, where each deliverable file lives.
-- **It deducts for admitted weaknesses.** Anything the README says was "acknowledged but left" or "still does X" becomes a finding. Fix it, or give the risk and why it's acceptable for this lab.
-- **It reads git history** (about the last 18 commits) and judges message quality, atomicity, and noise.
-- **It reads committed artefacts** (test output logs, expected-output files) and checks them for consistency with the README and for machine-specific paths.
-- **It checks required deliverables** from the brief (e.g. DIAGNOSIS.md, design sketch, AI-usage doc) and wants each one explicitly linked.
+- **It checks consistency inside the code, not just against standards.** One `Path f` among full-word names, one sibling class not `final` while the other is, one format string duplicated in two classes, a mis-indented continuation line: each gets cited because it breaks the code's own pattern. Whitespace counts too: trailing spaces, doubled blank lines, blank lines at end of file.
+- **It looks at testability.** Hard-wired `System.out`, static paths, static global counters, config loaded at import time, and entities generating `UUID.randomUUID()` get flagged because they make the code hard to test or non-deterministic.
+- **It reads tests critically both ways.** It wants failure tests to check your own message or fields, but it calls asserting JDK-generated text (an `Objects.requireNonNull` message, `java.io.IOException: disk error`) over-specified. It flags tests that read the committed `data/` folder instead of a fixture, tests that swap global `System.out`, and tests asserting behaviour the interface never promises.
+- **It cross-checks the README against evidence files and the code**: tables and numbers must appear in the files they cite, test counts must match, "see git log" must be verifiable offline, and documented setup must use the build tool (it flagged "download JUnit jars manually" and a personal clone URL).
+- **It reads the README as evidence and cross-examines every claim.** If the README claims something (validation everywhere, behaves the same, rules are injected), the grader checks it, and deducts when it can't confirm it or the README contradicts itself.
+- **It may see truncated source files.** When it can't see the code, it falls back on the README. So the README should explicitly state what it can't verify from code: where validation happens, where the logging boundary is, where each deliverable lives.
+- **It deducts for admitted weaknesses.** Anything the README says was "acknowledged but left", "deferred", or "a known next step" becomes a finding, even when it calls it acceptable. Fix it, or guard it in code and give the risk.
+- **It reads git history** (about the last 18 commits): message quality, accurate prefixes, atomicity (a "fix: address review findings on robustness, naming and documentation" commit was cited as bundling unrelated concerns), duplicates, merge commits without a rationale, and whether messages match the files.
+- **It reads committed artefacts** (test output logs, expected-output files, evidence files, incident notes) for consistency with the README, machine-specific paths, missing command/date headers, and leftover template placeholders (`YYYY-MM-DD HH:MM`).
+- **It respects the lab's starter scope.** It called a single-file, default-package design "acceptable for this lab" and still cited what was tangled inside it. Don't restructure a starter the brief didn't ask you to restructure.
+- **It accepts either build path, as long as there is one.** For an unused `pom.xml` beside raw `javac` commands it said "either wire the build through Maven or remove the POM".
+- **It checks portability of documented commands**, e.g. a Windows-only `;` classpath separator.
+- **It checks privacy as well as secrets** when Security applies: `toString()` printing a customer's full name, getters handing out the whole transaction history, raw input echoed into messages, unescaped data rendered into HTML.
+- **It checks required deliverables** from the brief (e.g. DIAGNOSIS.md, design sketch, AI-usage doc) and wants each one explicitly linked, and a referenced image actually committed.
 
 ## Deliverables seen in labs so far
-README with run/test steps and design rationale, DIAGNOSIS.md / analysis doc, design sketch, AI-usage doc, before/after expected-output files, unit tests, `pom.xml` (with PIT mutation testing in one lab).
+README with run/test steps and design rationale, DIAGNOSIS.md / ANALYSIS.md, DESIGN_NOTES.md, design sketch (image), AI-usage doc, before/after expected-output files, evidence files, incident note (DevOps lab), unit tests, `pom.xml` (with PIT mutation testing and JaCoCo gates in two labs), shell test scripts.

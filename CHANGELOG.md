@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 (round 3: Level 0 and Level 2)
+- Processed 6 more reports: two from a second student (cannery first pass −6.59, loyalty −9.41), a modular cannery rebuild (−3.29), and a collected file with the realty DevOps lab (−9.88), pharmacy (88.47 final, −7.53) and Brightline loyalty (80.44 final, −3.76).
+- `grader-profile.md` rewritten: 10 reports, all fit the 0.4706-pt unit. Level 0 exists (clean categories are left out; two reports had only 5 categories), Level 2 triggers recorded (contradictions between docs/config/commits, false technical claims, admitted unguarded defects, wrong-error paths, broken builds in history, coarse error handling). New category API & database hygiene (2x). Final grade = rubric − sloppiness; the rubric grader holds marks back for files it can't read.
+- `grade`: levels 0/1/2 per category; fixes ranked Level 2 triggers first, then categories close to Level 0; rubric-side checks.
+- New rules R21–R31 (doc/config agreement, correct analysis claims, validate before use, narrow catches, one job per method, precise failure tests, deterministic entities, personal data, rubric deliverables, formatting, scripts and handlers). Updated R1, R2, R3, R5, R7, R11, R12, R13, R16, R17, R18, R19, R20.
+- Scanner: pom-vs-docs contradiction (high), two build paths, broken-build / mislabelled-prefix / merge commits, doubled and trailing blank lines, plus patterns for exceptions as control flow, broad catches (Java and Python), narrowing conversions, Windows classpath, truncated table rows, bare assertThrows, trailing whitespace, random ids, System.setOut, Python multi-imports, template dates. `no-build-file` lowered to medium.
+- Checklist: Level 2 traps, emptying categories, rubric sections.
+
 ## 2026-12-04 (calibration)
 - `grade` now predicts the penalty calibrated to real reports (Level 1 by default, level above 1 only for severe failures and marked as an estimate) and keeps a strict findings list: likely citations first, then other risks.
 - `grader-profile.md`: scoring model (unit 0.4706 pts; -5.18 / -5.65 / -6.59 by category mix), the grader is consistent on unchanged code, and it samples findings.

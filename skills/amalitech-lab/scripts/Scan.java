@@ -64,6 +64,25 @@ public class Scan {
     private static final int MIN_README_LINES = 15;
     private static final int GIT_LOG_DEPTH = 50;
     private static final Map<String, Integer> SEVERITY_RANK = Map.of("high", 0, "medium", 1, "low", 2);
+    private static final Map<String, Pattern> POM_SETTINGS = Map.of(
+            "mutationThreshold", Pattern.compile("<mutationThreshold>\\s*(\\d+)\\s*<"),
+            "coverageThreshold", Pattern.compile("<coverageThreshold>\\s*(\\d+)\\s*<"),
+            "Java release", Pattern.compile(
+                    "<(?:maven\\.compiler\\.release|maven\\.compiler\\.source|release)>\\s*(\\d+)\\s*<"));
+    private static final Map<String, Pattern> DOC_CLAIMS = Map.of(
+            "mutationThreshold", Pattern.compile(
+                    "(?i)mutation[ _-]?threshold\\D{0,25}?(\\d{1,3})\\s*%?"),
+            "coverageThreshold", Pattern.compile(
+                    "(?i)coverage[ _-]?threshold\\D{0,25}?(\\d{1,3})\\s*%?"),
+            "Java release", Pattern.compile(
+                    "(?i)\\b(?:targets?|release|compiled? (?:for|with)|requires?)\\s+(?:java|jdk)\\s*(\\d{2})\\b"));
+    private static final Pattern BROKEN_BUILD_FIX = Pattern.compile(
+            "(?i)\\b(malformed|syntax error|extra brace|missing brace|compil(e|ation) error|broken (build|pom)"
+                    + "|fix(es|ed)? (the )?(build|compilation)|does ?n[o']t compile)\\b");
+    private static final Pattern MISLABELLED_REFACTOR = Pattern.compile(
+            "(?i)^refactor(\\([^)]*\\))?!?:.*\\b(readme|docs?|documentation|\\.gitignore|gitignore)\\b");
+    private static final Pattern JAVAC_COMMAND = Pattern.compile("^\\s*(\\$\\s*)?javac\\s");
+    private static final Pattern MAVEN_COMMAND = Pattern.compile("\\b(mvnw?|\\./mvnw)\\s+[a-z-]");
 
     record Rule(String id, String severity, String description, Pattern regex, List<String> extensions,
                 List<String> excludedPrefixes) {
@@ -167,9 +186,69 @@ public class Scan {
         boolean hasBuildFile = files.stream()
                 .anyMatch(f -> f.getParent().equals(root) && BUILD_FILES.contains(f.getFileName().toString()));
         if (hasJava && !hasBuildFile) {
-            add("no-build-file", "high",
-                    "Java sources but no pom.xml / build.gradle at the root; tests aren't reproducible (R11)",
+            add("no-build-file", "medium",
+                    "Java sources but no pom.xml / build.gradle; fine only for a single-file starter run with javac,"
+                            + " otherwise tests aren't reproducible (R11)",
                     root, 0, "");
+        }
+        checkBuildConsistency(files);
+    }
+
+    /**
+     * Cross-checks the root pom.xml against the docs. One mismatched threshold put three
+     * grader categories at Level 2 (R21), and an unused pom beside javac commands is two
+     * build paths (R11).
+     */
+    private void checkBuildConsistency(List<Path> files) {
+        Path pom = root.resolve("pom.xml");
+        if (!Files.isRegularFile(pom)) {
+            return;
+        }
+        String pomText;
+        try {
+            pomText = Files.readString(pom, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return;
+        }
+        Map<String, String> pomValues = new LinkedHashMap<>();
+        for (Map.Entry<String, Pattern> setting : POM_SETTINGS.entrySet()) {
+            var matcher = setting.getValue().matcher(pomText);
+            if (matcher.find()) {
+                pomValues.put(setting.getKey(), matcher.group(1));
+            }
+        }
+        boolean docsUseJavac = false;
+        boolean docsUseMaven = false;
+        for (Path file : files) {
+            if (!extensionOf(file).equals(".md")) {
+                continue;
+            }
+            List<String> lines;
+            try {
+                lines = Files.readString(file, StandardCharsets.UTF_8).lines().toList();
+            } catch (IOException e) {
+                continue;
+            }
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                docsUseJavac |= JAVAC_COMMAND.matcher(line).find();
+                docsUseMaven |= MAVEN_COMMAND.matcher(line).find();
+                for (Map.Entry<String, Pattern> claim : DOC_CLAIMS.entrySet()) {
+                    String pomValue = pomValues.get(claim.getKey());
+                    var matcher = claim.getValue().matcher(line);
+                    if (pomValue != null && matcher.find() && !matcher.group(1).equals(pomValue)) {
+                        add("docs-contradict-pom", "high",
+                                "Docs state " + claim.getKey() + " " + matcher.group(1) + " but pom.xml has "
+                                        + pomValue + "; the grader put Config, Build and Docs at Level 2 for this (R21)",
+                                file, i + 1, line);
+                    }
+                }
+            }
+        }
+        if (docsUseJavac && !docsUseMaven) {
+            add("two-build-paths", "medium",
+                    "pom.xml is committed but the docs build with javac only; wire the docs to Maven or remove the pom (R11)",
+                    pom, 0, "");
         }
     }
 
@@ -201,6 +280,23 @@ public class Scan {
             }
         }
         scanLines(file, lines, rules);
+        if (extensionOf(file).equals(".java")) {
+            checkBlankLines(file, lines);
+        }
+    }
+
+    /** Doubled blank lines and blank lines at end of file: cited as Readability lapses in two labs. */
+    private void checkBlankLines(Path file, List<String> lines) {
+        for (int i = 1; i < lines.size(); i++) {
+            if (lines.get(i).isBlank() && lines.get(i - 1).isBlank()) {
+                add("double-blank-line", "low", "Two blank lines in a row; collapse to one", file, i + 1, "");
+                break;
+            }
+        }
+        if (!lines.isEmpty() && lines.get(lines.size() - 1).isBlank()) {
+            add("trailing-blank-lines", "low", "Blank lines at end of file; end with a single newline",
+                    file, lines.size(), "");
+        }
     }
 
     private void scanLines(Path file, List<String> lines, List<Rule> rules) {
@@ -259,6 +355,20 @@ public class Scan {
             }
             if (VAGUE_COMMIT.matcher(subject.strip()).matches()) {
                 addGit("vague-commit", "medium", "Commit message says nothing about the change", subject);
+            }
+            if (BROKEN_BUILD_FIX.matcher(subject).find()) {
+                addGit("broken-build-commit", "medium",
+                        "Commit repairs a build or syntax error that reached history; squash it into the commit it"
+                                + " fixes. The grader put Build at Level 2 for these (R13)", subject);
+            }
+            if (MISLABELLED_REFACTOR.matcher(subject).find()) {
+                addGit("mislabelled-prefix", "low",
+                        "refactor: on a docs or ignore-file change; use docs: / chore: / build: (R13)", subject);
+            }
+            if (subject.startsWith("Merge pull request") || subject.startsWith("Merge branch")) {
+                addGit("merge-commit", "low",
+                        "Merge commit in the history; the grader wants a one-line rationale or a linear history (R13)",
+                        subject);
             }
             String lower = subject.toLowerCase(Locale.ROOT);
             if (lower.startsWith("rename") && (lower.contains("match") || lower.contains("case"))) {

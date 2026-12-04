@@ -115,7 +115,7 @@
       "id": "placeholder-text",
       "severity": "medium",
       "description": "Placeholder or template text",
-      "regex": "(lorem ipsum|your[-_ ]?name|your[-_ ]?email|your[-_ ]?username|changeme|<insert|\\[insert|replace (this|me)|project[-_ ]?name here)",
+      "regex": "(lorem ipsum|YYYY-MM-DD|your[-_ ]?name|your[-_ ]?email|your[-_ ]?username|changeme|<insert|\\[insert|replace (this|me)|project[-_ ]?name here)",
       "ignore_case": true
     },
     {
@@ -138,6 +138,38 @@
       "description": "Phrase that reads as unedited AI output",
       "regex": "(as an ai|i hope this helps|certainly!|here'?s the (updated|revised|complete)|feel free to|\\bdelve\\b|seamless(ly)?|robust and scalable|cutting[- ]edge|comprehensive solution|in today'?s (fast-paced|digital))",
       "ignore_case": true
+    },
+    {
+      "id": "exception-as-control-flow",
+      "severity": "medium",
+      "description": "Catching a JDK runtime exception to make a decision; validate first and throw a clear IllegalArgumentException. Part of a Level 2 Correctness finding (R23, R24)",
+      "regex": "catch\\s*\\(\\s*(final\\s+)?[\\w.|\\s]*\\b(ArrayIndexOutOfBoundsException|IndexOutOfBoundsException|StringIndexOutOfBoundsException|NullPointerException|ClassCastException)\\b",
+      "extensions": [".java", ".kt"],
+      "source": "R23, R24"
+    },
+    {
+      "id": "broad-catch",
+      "severity": "medium",
+      "description": "Broad catch relabels programming errors; catch the specific types the call throws (fine only at the top-level boundary in main) (R24)",
+      "regex": "catch\\s*\\(\\s*(final\\s+)?(RuntimeException|Exception|Throwable)\\s+\\w+\\s*\\)",
+      "extensions": [".java", ".kt"],
+      "source": "R24"
+    },
+    {
+      "id": "narrowing-conversion",
+      "severity": "medium",
+      "description": "intValue()/longValue() silently truncates and overflows on BigDecimal/long; use intValueExact()/longValueExact() or a range check (R3)",
+      "regex": "\\.(intValue|longValue)\\(\\)",
+      "extensions": [".java", ".kt"],
+      "source": "R3"
+    },
+    {
+      "id": "windows-classpath",
+      "severity": "medium",
+      "description": "Windows-only ';' classpath separator in a documented command; give the build-tool command or one block per shell (R1)",
+      "regex": "-(cp|classpath|-class-path)\\s+\"?[^\\s\"]*;[^\\s\"]*",
+      "extensions": [".md", ".txt"],
+      "source": "R1"
     },
     {
       "id": "generic-package",
@@ -170,6 +202,60 @@
       "regex": "@RepeatedTest\\(\\s*([2-9]\\d|\\d{3,})",
       "extensions": [".java"],
       "source": "R20"
+    },
+    {
+      "id": "trailing-whitespace",
+      "severity": "low",
+      "description": "Trailing whitespace; the grader cites it under Readability (strip on save)",
+      "regex": "\\S[ \\t]+$|^[ \\t]+$",
+      "extensions": [".java", ".kt", ".py", ".sh"]
+    },
+    {
+      "id": "random-identity",
+      "severity": "low",
+      "description": "Entity generates its own random id; non-deterministic across runs. Inject the id (R27)",
+      "regex": "UUID\\.randomUUID\\(\\)",
+      "extensions": [".java", ".kt"],
+      "source": "R27"
+    },
+    {
+      "id": "global-stdout-in-test",
+      "severity": "low",
+      "description": "Test swaps global System.out; inject a PrintStream instead (R4, R20)",
+      "regex": "System\\.set(Out|Err)\\(",
+      "extensions": [".java", ".kt"],
+      "source": "R4, R20"
+    },
+    {
+      "id": "python-multi-import",
+      "severity": "low",
+      "description": "Several modules imported on one line; one import per line",
+      "regex": "^\\s*import\\s+\\w+(\\.\\w+)*\\s*,",
+      "extensions": [".py"]
+    },
+    {
+      "id": "python-broad-except",
+      "severity": "medium",
+      "description": "Broad except; catch specific errors and log the message. Error handling went to Level 2 for this (R24)",
+      "regex": "^\\s*except\\s*(\\(?\\s*(Exception|BaseException)\\b.*)?:",
+      "extensions": [".py"],
+      "source": "R24"
+    },
+    {
+      "id": "truncated-table-row",
+      "severity": "low",
+      "description": "Table row ends mid-sentence with a dangling cell; the grader cited this in a Level 2 Documentation entry (R1)",
+      "regex": "^\\s*\\|.*[,;:(]\\s*\\|\\s*$",
+      "extensions": [".md"],
+      "source": "R1"
+    },
+    {
+      "id": "bare-assert-throws",
+      "severity": "low",
+      "description": "Failure test checks only the exception type; for your own exceptions keep the result and assert the message or a field (R26). Type-only is right for JDK exceptions",
+      "regex": "^\\s*(Assertions\\.)?assertThrows\\(\\s*(?!(NullPointerException|ArithmeticException|IndexOutOfBoundsException|UnsupportedOperationException)\\.class)",
+      "extensions": [".java", ".kt"],
+      "source": "R26"
     },
     {
       "id": "noise-word-name",
