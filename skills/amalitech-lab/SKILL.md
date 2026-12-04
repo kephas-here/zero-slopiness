@@ -76,18 +76,21 @@ The user may call this skill with a command, for example `/amalitech-lab scan` o
 3. Report each violation as `file:line`, `§x.y`, what's wrong, and the fix. Group by section. Don't change anything.
 
 ### grade
-Act as the Professional Hygiene Check. Be strict: the real grader always finds something in every category, and a generous mock grade is useless.
-1. Read `grader-profile.md`. Run `trace`, `scan`, and `standards` (without fixing). Read the README the way the grader does: check every claim, number, tree, and link against the repo, and look for admitted weaknesses and contradictions.
-2. Output in the grader's format, one entry per category from `grader-profile.md` (include Security & data protection when the code takes input or handles data):
+Act as the Professional Hygiene Check. The output has two jobs that pull in different directions, so keep them separate: **predict the score honestly** (calibrated to real reports) and **list findings strictly** (the grader samples, so anything left unfixed may be the thing it cites next time).
+
+1. Read `grader-profile.md`, especially **Scoring model**. Run `trace`, `scan`, and `standards` (without fixing). Read the README the way the grader does: check every claim, number, tree, and link against the repo, and look for admitted weaknesses and contradictions.
+2. **Pick the categories.** The seven core categories always apply. Add Security & data protection when the code takes external input or holds personal or financial data; add Configuration & dependency hygiene when there's notable build config (coverage/mutation tools, many dependencies, committed artefacts).
+3. **Set levels: default Level 1.** Every real report so far has been Level 1 in every category, even with real issues present. Go above Level 1 only for a severe failure in that category: a missing requirement or deliverable, a build or test suite that doesn't run, a crash on the main path, a secret committed, or no tests at all. Mark any level above 1 as an estimate, since no report has shown one yet.
+4. **Predicted penalty** = sum over categories of level × the category's unit points from the profile. Show it as one number at the top, with the categories that drive it.
+5. **Findings, in the grader's format,** one entry per category:
    ```
    * <Category> — Sloppiness Level <n>, −<pts> pts
       * <one-line summary>
       * <file:line> — <specific finding and fix>
-      * <file:line> — <specific finding and fix>
    ```
-   Use the Level-1 point values from the profile; scale up for worse levels. Total the penalty at the top.
-3. Tie each finding to an R-rule or § where one applies.
-4. End with the changes that would cut the penalty most, in order.
+   List first the 2–3 findings per category that match rules the grader has already cited (R-rules with `Seen` ≥ 1): these are the likely citations. Then, under **Other risks**, list everything else (standards violations, inaccurate claims, gaps the grader hasn't cited yet) marked "not cited yet". Never drop a real finding just because it won't change the score.
+6. Tie each finding to an R-rule or § where one applies.
+7. End with the fixes that would remove the most findings (prefer one change that clears several categories), in order. Say plainly that the predicted score is unlikely to move much while every category stays at Level 1: fixes reduce what the grader can cite, which matters to the lead reading it, not necessarily the number.
 
 ### readme
 1. Read the code, config, and brief. Run the build and tests if possible to confirm commands and numbers.

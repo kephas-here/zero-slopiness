@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 (calibration)
+- `grade` now predicts the penalty calibrated to real reports (Level 1 by default, level above 1 only for severe failures and marked as an estimate) and keeps a strict findings list: likely citations first, then other risks.
+- `grader-profile.md`: scoring model (unit 0.4706 pts; -5.18 / -5.65 / -6.59 by category mix), the grader is consistent on unchanged code, and it samples findings.
+
 ## 2026-12-04 (zero attribution)
 - Zero AI attribution rule in SKILL.md: no AI trailers, "Generated with" lines or AI mentions in commits, PRs, code or docs; AI use is disclosed only in AI-USAGE.md.
 - Scanner: `ai-attribution` file pattern (AI-USAGE.md exempt) and a full commit-message check for attribution trailers.
