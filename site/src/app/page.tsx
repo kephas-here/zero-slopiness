@@ -108,7 +108,7 @@ export default function Home() {
                 categories, and fixes what the grader would cite before you spend your one pass.
               </p>
               <p className="mt-4 text-sm font-medium">
-                Calibrated on 10 real hygiene-check reports from 4 labs.
+                Calibrated on 14 real hygiene-check reports from 8 labs.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="#install" className={primaryButton}>
@@ -182,7 +182,7 @@ export default function Home() {
           <div className="mx-auto w-full max-w-6xl px-6">
             <h2 className="max-w-2xl text-3xl leading-tight sm:text-4xl">Rules learned from real grader reports</h2>
             <p className="mt-5 max-w-xl text-[#b5b5b5]">
-              31 rules so far, each tied to the reports that cited it. All 10 reports fit one scoring
+              34 rules so far, each tied to the reports that cited it. All 14 reports fit one scoring
               model, so the grade command predicts the penalty as well as the findings.
             </p>
             <ol className="mt-12 grid gap-6 md:grid-cols-3">

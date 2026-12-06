@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 (round 4: four new labs)
+- Processed 4 reports from one file: a Java batch-job rescue (−6.12), a Python storefront "read it before you touch it" lab (−8.94), an AI-code standards clean-up (−5.18) and an inherited-codebase rescue graded from pasted documents (−3.76). All four fit the 0.4706-pt unit (13, 19, 11 and 8 units).
+- `grader-profile.md`: 14 reports across 8 labs. Configuration can now be Level 0 too, so the floor is Readability, Correctness and Test hygiene. New Level 2 trigger: a god class (CLI, parsing, pool, generation and stress in one class) put Structure at Level 2. A doc-vs-doc contradiction alone stayed at Level 1. New behaviours: grading pasted documents (rendering counts, claims need pasted evidence) and checking numbering and blank cells in logs and tables.
+- New rules R32 (state what a service exposes; config out of the repo path), R33 (deliverables must render), R34 (complete `.gitignore`, consistent version pinning). R25 is now Level 2 and high. Updated R1, R2, R3, R4, R5, R7, R9, R11, R12, R13, R15, R16, R17, R18, R19, R20, R21, R23, R24, R26, R27, R29, R30, R31. The rules file is now 250 lines; nothing qualified for cutting (all rules seen within 3 months).
+- Scanner: `system-exit`, `cli-arg-parse`, `noop-rethrow`, `python-silenced-log`, `python-open-no-encoding`.
+- Checklist: god class, Python error handling, CLI validation, test fixtures and timing, consistent sibling shapes, `.gitignore`, service exposure, rendered deliverables, evidence-backed claims, guarded handover rows.
+- Site: report and rule counts updated (14 reports, 8 labs, 34 rules).
+
 ## 2026-12-04 (round 3: Level 0 and Level 2)
 - Processed 6 more reports: two from a second student (cannery first pass −6.59, loyalty −9.41), a modular cannery rebuild (−3.29), and a collected file with the realty DevOps lab (−9.88), pharmacy (88.47 final, −7.53) and Brightline loyalty (80.44 final, −3.76).
 - `grader-profile.md` rewritten: 10 reports, all fit the 0.4706-pt unit. Level 0 exists (clean categories are left out; two reports had only 5 categories), Level 2 triggers recorded (contradictions between docs/config/commits, false technical claims, admitted unguarded defects, wrong-error paths, broken builds in history, coarse error handling). New category API & database hygiene (2x). Final grade = rubric − sloppiness; the rubric grader holds marks back for files it can't read.

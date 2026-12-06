@@ -17,219 +17,234 @@ See [grader-profile.md](grader-profile.md) for how the grader works and its cate
 
 Severity: **high** = seen in 2+ labs, or in a 3x-weighted category, or tied to a brief requirement, or has pushed a category to Level 2. **medium** = a 2x category, or several findings in one lab. **low** = one finding in a 1x category.
 Rule numbers are stable (the scanner and checklist cite them); the order below is by severity, then how often seen. "Level 2" marks rules whose findings sat in a Level 2 category.
+Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storefront, AI-code standards clean-up, inherited-codebase rescue).
 
 ---
 
 <!-- RULES START -->
 
 ### R21. Make docs, config, comments and commit messages agree with each other (Level 2)
-- Seen: 2 labs, 7 findings | Severity: high | Category: Configuration, Build & version control, Documentation, Readability | Last seen: 2026-12-04
-- Grader said: `pom.xml` sets `mutationThreshold` 80 but the README says 90 twice and a commit says it set the threshold, so "the history is not trustworthy as a record" (Config, Build and Docs all went to Level 2); compiler release 21 but the README says it was run on JDK 25; a code comment lists three fixed tiers while the design allows any tier; README mixes the starter's behaviour with the fixed state.
-- Do: Before submitting, list every number, version and setting the README, analysis docs and commit messages state, and check each one against the file that defines it (`pom.xml`, code, evidence output). Say once which version of the code the README documents. Pin the JDK (`maven.compiler.release` plus a toolchain or enforcer rule) and document the JDK you actually ran. Keep comments in line with the design they sit in.
-- Don't: Change a value in the pom without updating the README, write a commit message describing a change the diff doesn't contain, or leave starter-era comments that contradict your design.
-- Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md
+- Seen: 3 labs, 9 findings | Severity: high | Category: Configuration, Build & version control, Documentation, Readability | Last seen: 2026-12-06
+- Grader said: `pom.xml` sets `mutationThreshold` 80 but the README says 90 and a commit says it set it, so "the history is not trustworthy" (Config, Build and Docs all Level 2); compiler release 21 but README says JDK 25; a comment lists three fixed tiers while the design allows any; a README release note claims a timeout change that HANDOVER.md says never happened (cited in Build and Docs, Level 1), echoed by a stray NOTES.md.
+- Do: Before submitting, list every number, version and setting the README, analysis/handover docs and commit messages state, and check each against the file that defines it (`pom.xml`, code, config, evidence). Say once which version of the code the README documents. Pin and document the JDK you ran. Keep comments in line with the design.
+- Don't: Change a value without updating every doc that states it, write a commit message the diff doesn't support, or keep release notes for changes that didn't happen.
+- Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md, psk
 
 ### R1. Make the README match the repo and its evidence exactly
-- Seen: 4 labs, 19 findings | Severity: high | Category: Documentation & completeness, Readability & naming, Build, Configuration, Test hygiene | Last seen: 2026-12-04
-- Also cited: a README claiming 24 tests when the file has fewer; an expected-output block missing the warning line the README says is logged; a referenced `design-sketch.png` not shown; README telling users to download JUnit jars manually instead of relying on Maven; a personal clone URL; evidence files that are bare PASS/FAIL with no command or date; an incident note still a template (`YYYY-MM-DD HH:MM`, empty tables); a one-line orphan NOTES.md duplicating the README.
-- Grader said: layout tree omits or misplaces packages; a results table cites numbers not in the evidence file it points to; "see git log" for detail isn't verifiable offline; a required deliverable only referenced indirectly; a PowerShell alternative hidden as a comment inside a bash block; a results table row cut off mid-sentence with a dangling `|`; a test command hard-coding the Windows `;` classpath separator; a README claiming a "five-step narrative" the code doesn't show.
-- Do: Generate the layout tree from the real file system just before submitting. Every number and table must appear, in the same form, in the evidence file it cites. Link every required deliverable by exact path in a "Deliverables" list. Put history narrative in a CHANGELOG or link commit SHAs. Give each shell its own labelled code block, or prefer the build tool (`mvn test`) which is the same on every OS. Re-read every table row to its end.
-  Count tests from the build output (`Tests run:`), paste real output including stderr lines, commit every referenced image, give each evidence file a header with the command and date, and fill in or delete templates and orphan notes. Use `git clone <repo-url>` rather than your own fork's URL.
-- Don't: Hand-write trees or tables from memory, leave numbers from an earlier run, point readers somewhere they can't check, or document OS-specific commands as the only way.
-- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-11-27-realty-pharmacy-brightline-graded.md
-
-### R23. Validate input before using it, and report the right error (Level 2)
-- Seen: 2 labs, 5 findings | Severity: high | Category: Correctness & robustness, Error handling | Last seen: 2026-12-04
-- Grader said: a short line was detected by catching `ArrayIndexOutOfBoundsException` instead of checking `fields.length`; the count was parsed before the type was checked, so an unknown type reported a bad count; a `CancellationException` from a timed-out task was reported like any other failure; a repository returning `null` would NPE outside the try.
-- Do: Check structure first (field count, null, blank), then the discriminating field (type, kind), then the values, and throw `IllegalArgumentException` with a message naming the line and field. Distinguish a timeout (`CancellationException` / `TimeoutException`) from a task failure in what you report. Guard or document every return value that could be null (prefer `Optional`).
-- Don't: Use runtime exceptions (`ArrayIndexOutOfBoundsException`, `NullPointerException`, `NumberFormatException` from the wrong field) as control flow, or let one failure masquerade as another.
-- Sources: 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-12-04-loyalty-lab-student-b.md
-
-### R4. One output channel, and make output injectable
-- Seen: 3 labs, 6 findings | Severity: high | Category: Error handling & observability, Readability & naming | Last seen: 2026-12-04
-- Grader said: success via `System.out` but failures via Logger; a rejection both logged and printed; no logging at all, so refusals vanish; a report service writes straight to `System.out`, so tests can't capture it; a demo prints failures to stdout without telling expected rejections from unexpected bugs.
-- Do: Use a logger for events, warnings and failures (WARN for expected rejections, ERROR for bugs). Write required program output through an injected `PrintStream` / `Writer` (constructor parameter; `System.out` passed in only by `main`). Log each event once. Say in the README where the logging boundary is.
-- Don't: Log and print the same message, report failures only with `System.out`, or hard-wire `System.out` inside services.
-- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md
-
-### R7. Wire dependencies in one place, inject configuration, keep invariants with their owner
-- Seen: 3 labs, 6 findings | Severity: high | Category: Structure & architecture | Last seen: 2026-12-04
-- Grader said: registry assembled inline in `main` and rebuilt in a test; a facade class sat in `model/`; a static data-directory constant ties the service to a fixed relative path; static factory methods on the scheme act as a hidden global while the README says rules are injected; duplicate-tier detection lives in the calculator instead of where the rule list is assembled; `DEFAULT_DATA_DIR = Path.of("data")` with no override by argument or property (even in the −3.29 modular rebuild).
-- Do: Put object wiring in one factory/config class that `main` and tests both use, and call it the composition root in the README. Pass instances, paths and settings in through constructors, and let `main` take paths from an argument or system property with the default as fallback. Check invariants of a collection where the collection is built.
-- Don't: Duplicate wiring, mix orchestration into entity packages, reach for static path constants or static factories from inside services, or claim injection where callers use statics.
-- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md
+- Seen: 7 labs, 28 findings | Severity: high | Category: Documentation & completeness, Readability, Build, Configuration, Test hygiene | Last seen: 2026-12-06
+- Grader said: layout tree omits packages; a results table cites numbers not in its evidence file; "see git log" isn't verifiable offline; README claims 24 tests when there are fewer; a referenced image not committed; "download JUnit jars manually"; a personal clone URL; evidence files that are bare PASS/FAIL with no command or date; an incident note left as a template; tables cut off mid-row (twice in one lab); Windows-only `;` classpath.
+- Also cited (psk): no JDK/Maven version prerequisites; raw-JDK steps that silently need `mvn` to have run first; a confusingly worded expected-output note; evidence files referenced but not indexed; a README step that omits when a new class is needed; Coding Standards § references with no link to the document; a coverage exclusion (`Demo`) not mentioned beside the 100% gate.
+- Do: Generate the layout tree from the file system just before submitting. Every number and table must appear, in the same form, in the evidence file it cites. Link every deliverable by exact path in a "Deliverables" list, and add a one-line index of evidence files (file, what it shows). State prerequisites with versions. Make each documented path work on its own. Prefer the build tool (`mvn test`) over shell-specific commands. Count tests from `Tests run:`, give evidence files a command-and-date header, fill in or delete templates and orphan notes. Re-read every table row to its end.
+- Don't: Hand-write trees or tables from memory, leave numbers from an earlier run, cite documents the reader can't open, or point readers somewhere they can't check.
+- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-11-27-realty-pharmacy-brightline-graded.md, psk
 
 ### R13. Keep commit history short, conventional, noise-free, buildable and true (Level 2)
-- Seen: 4 labs, 14 findings | Severity: high | Category: Build, delivery & version control | Last seen: 2026-12-04
-- Grader said: near-duplicate "add/refresh test output" and "re-run the evidence" commits; the same subject twice in a row; a case-only rename commit; subjects over ~72 characters; no conventional prefixes; a commit claiming a setting the files don't have (see R21); "fix: correct malformed pom.xml" and "fix: remove extra braces" show a broken build reached history, so "validate the build before committing" (Build went to Level 2); `refactor:` used for README and .gitignore changes; "fix: address review findings on robustness, naming and documentation" bundles unrelated concerns; merge commits with no rationale; near-duplicate `docs:` commits fixing the same inconsistency.
-- Do: Run `mvn verify` (or the lab's build) before every commit. Use accurate conventional prefixes (`feat:`, `fix:`, `refactor:` only for code restructuring, `test:`, `docs:` for README and docs, `build:` for pom, `chore:` for .gitignore and tooling), subjects of 72 characters or fewer, detail in the body. One concern per commit. Name files exactly as the brief does from the first commit. Before pushing, squash regenerated outputs, duplicates, build repairs and fix-ups into the commit they belong to (`git rebase` with fixup, asking the user first). Prefer a linear history, or give merge commits a one-line rationale. Check each message describes its diff.
-- Don't: Leave "refresh output", "rename to match brief", "fix malformed pom", repeated subjects, catch-all "address review findings" commits, or paragraph-long subjects in the final history.
-- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt
+- Seen: 7 labs, 19 findings | Severity: high | Category: Build, delivery & version control | Last seen: 2026-12-06
+- Grader said: near-duplicate "refresh test output", "docs: add final ... evidence" and "chore: final tidy" commits ("squash into fewer meaningful commits"); the same subject twice; subjects over ~72 characters; mixed or missing conventional prefixes; "fix: correct malformed pom.xml" shows a broken build reached history (Build Level 2); `refactor:` for README changes; catch-all "address review findings" commits; merge commits with no rationale; a force-push of `main` mentioned in CONTRIBUTING but not explained in the handover.
+- Do: Run the build before every commit. Use one convention throughout with accurate prefixes (`feat:`, `fix:`, `refactor:` for code only, `test:`, `docs:`, `build:`, `chore:`), subjects ≤72 characters, one concern per commit. Squash regenerated outputs, duplicates, evidence churn and build repairs into the commit they belong to before pushing (ask the user first). Explain any history rewrite in the handover/README with the reason.
+- Don't: Leave "refresh output", "final tidy", "fix malformed pom", repeated subjects, or unexplained force-pushes in the final history.
+- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
 
-### R3. Never use double/float for money or points; guard numeric conversions (Level 2)
-- Seen: 2 labs, 7 findings | Severity: high | Category: Correctness & robustness, Readability & naming | Last seen: 2026-12-04
-- Grader said: `double` multiplier mixed with BigDecimal code; `(int)(x * 1.5)` truncation; `int` multiply can overflow; totals kept as `double`; `divideToIntegralValue(...).intValue()` silently truncates and overflows, and the README admits the overflow but the code doesn't guard it (Correctness Level 2); three nested calls in one expression hide the steps; `map.merge(key, cases, Long::sum)` can silently overflow (`Math::addExact`).
-- Do: Use `BigDecimal` (explicit scale and `RoundingMode`) or integer minor units for money. Convert with `intValueExact()` / `longValueExact()` or `setScale(0, RoundingMode.DOWN)` plus a range check that throws a named exception. Integer-ratio math for multipliers (`points * 3 / 2`). `Math.multiplyExact` / `addExact` where values can grow. Break chained calculations into named locals.
-- Don't: Mix `double` and `BigDecimal`, cast floating-point results to `int`, call `intValue()` / `longValue()` on a BigDecimal, or document an overflow instead of guarding it.
-- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-loyalty-lab-student-b.md
+### R24. Catch narrowly, keep the cause, and don't relabel programming errors (Level 2)
+- Seen: 5 labs, 13 findings | Severity: high | Category: Error handling & observability | Last seen: 2026-12-06
+- Grader said: catching `RuntimeException` around a repository call relabels programming errors; a store failure wrapped but never logged; catching `ArrayIndexOutOfBoundsException` to detect a short line; Python `except Exception` keeping only `type(exc).__name__`, so incidents "can never be diagnosed", plus `log_message` silenced and tracebacks lost (Error handling Level 2 in both Python labs); a no-op `catch (FreightException e) { throw e; }`; bare `IllegalArgumentException` instead of a domain exception, so callers can't tell bad config from other errors.
+- Do: Catch only the types the call documents, wrap them with context, and log the cause once (message and traceback; stderr in a Python server) at the boundary. Give domain exceptions their own base class and use it for your own validation failures. Express "rethrow ours, wrap the rest" plainly, without no-op catches. Distinguish failure kinds. Let programming errors surface.
+- Don't: `catch (RuntimeException | Exception | Throwable e)` or `except Exception` around business calls, swallow an error into its type name, silence a logger, or rethrow what you just caught.
+- Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-11-27-realty-pharmacy-brightline-graded.md, psk
 
-### R22. Make every technical claim in analysis docs correct and confirmed (Level 2)
-- Seen: 2 labs, 3 findings | Severity: high | Category: Correctness & robustness, Documentation | Last seen: 2026-12-04
-- Grader said: ANALYSIS.md claims "NaN is silently accepted" for a BigDecimal, which is impossible and "undermines the analysis" (cited in two categories); DIAGNOSIS.md admits an exception name was never confirmed.
-- Do: Reproduce every bug or behaviour you describe (a test, a run, the stack trace) before writing it down, and quote the real output. If something is inferred, say so plainly and why.
-- Don't: Copy generic failure modes (NaN, overflow, race) onto types or code where they can't happen, or leave "I think it was..." in a deliverable.
-- Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md
+### R23. Validate input before using it, and report the right error (Level 2)
+- Seen: 3 labs, 7 findings | Severity: high | Category: Correctness & robustness, Error handling | Last seen: 2026-12-06
+- Grader said: a short line detected by catching `ArrayIndexOutOfBoundsException`; the count parsed before the type was checked; a timed-out task reported like any other failure; a repository returning `null` would NPE outside the try; `Integer.parseInt(args[i])` on bad CLI input throws a stack trace; a `threads` argument of 0 reaches `newFixedThreadPool` and fails opaquely.
+- Do: Check structure first (field count, null, blank), then the discriminating field, then values, with messages naming the line and field. Validate every CLI argument (number format, range) and print a usage message with a non-zero exit code. Distinguish a timeout from a task failure. Guard every return value that could be null (prefer `Optional`).
+- Don't: Use runtime exceptions as control flow, pass raw CLI values to library calls, or let one failure masquerade as another.
+- Sources: 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-12-04-loyalty-lab-student-b.md, psk
 
-### R11. Keep exactly one build path, preferably Maven, and pin it
-- Seen: 3 labs, 6 findings | Severity: high | Category: Build & delivery, Configuration, Test hygiene | Last seen: 2026-12-04
-- Grader said: no `pom.xml` shown, so tests aren't reproducible; README leads with a hand-written `javac` line or a `find` one-liner; a `pom.xml` exists but the README and tests use raw `javac`, "either wire the build through Maven or remove the POM" (cited in Config and Build).
-- Do: Commit `pom.xml` (or Gradle files) with pinned versions, and make README build/test steps `mvn clean verify` / `mvn test`. If the lab is a single-file starter run with `javac`/`java`, removing an unused pom is accepted; what matters is one path. Show the build file in the layout tree.
-- Don't: Keep a build file nothing uses, or document two ways to build.
-- Sources: 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md
+### R25. Split god classes: one job per class, tooling out of production code (Level 2)
+- Seen: 3 labs, 7 findings | Severity: high | Category: Structure & architecture | Last seen: 2026-12-06
+- Grader said: one `BatchTally` class held CLI dispatch, parsing, the thread pool, merging, data generation and the stress harness, "split generation and stress into their own classes so the tally core is isolated" (Structure Level 2); `generate()` lived in the production class; `tally` mixed orchestration, timeout policy and aggregation; a request handler appended to the log file inline instead of through a `_log()` helper.
+- Do: Give generation (`DataGenerator`), stress/load harnesses (`StressRunner`), CLI parsing and the core logic their own classes, even in a lab that started as one file. Extract aggregation, timeout handling, logging and orchestration into separate methods. Group remaining constants by the job that uses them.
+- Don't: Keep test-harness or data-generation code in the class the grader is judging, or let one class grow past one clear job.
+- Sources: 2026-12-04-cannery-lab-student-b-first-pass.md, psk
 
-### R5. Validate and normalise every entry point at construction
-- Seen: 3 labs, 9 findings | Severity: high | Category: Security & data protection (3x), Correctness & robustness, Readability | Last seen: 2026-12-04
-- Grader said: couldn't confirm every entry point rejects null/blank; a field validated only at use time; parsed fields not trimmed, so ` STANDARD` was rejected; a member id checked only for null/blank, with no length or character rule, so unbounded strings reach the repository and messages; an exception message echoes the raw amount.
-- Also cited (Correctness, 2 more labs): a constructor looping over a list or calling `List.copyOf` without `Objects.requireNonNull(list, "name")`, so a null gives a bare NPE with no field name; one parsed field (`runType`) not given the same blank check as the others; `split(",")` with no comment that fields can't contain commas.
-- Do: Validate in every constructor, factory, parser and public mutator (`Objects.requireNonNull(value, "fieldName")` before any use, blank checks on every field alike, ranges, length and pattern for ids) so an invalid object can't exist. State the input format assumptions (delimiter, no quoting) in a comment. Decide the normalisation policy (trim, case) for parsed input, apply it in one place, test it, and state it in the README along with the validation points. Describe bad input in messages (field, rule broken) without echoing large or sensitive raw values.
-- Don't: Validate only when the value is used later, accept unbounded ids, or reflect raw input into messages that get logged.
-- Sources: 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md
-
-### R12. Don't commit machine-specific artefacts
-- Seen: 2 labs, 3 findings | Severity: high | Category: Configuration & dependency hygiene, Build & delivery | Last seen: 2026-12-04
-- Grader said: committed build logs contain absolute local paths; a baseline-output file captured the full IntelliJ command line including the user's home path.
-- Do: Commit only program output (run from the terminal, or trim the IDE header). Scan text artefacts for `C:\Users`, `/home/`, `/Users/` before committing.
-- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-loyalty-lab-student-b.md
+### R4. One output channel, injectable output, exit codes only in main
+- Seen: 5 labs, 8 findings | Severity: high | Category: Error handling & observability, Readability & naming | Last seen: 2026-12-06
+- Grader said: success via `System.out` but failures via Logger; a rejection both logged and printed; no logging, so refusals vanish; a service writes straight to `System.out`; `System.exit` inside `reportFailure` makes it untestable ("return an exit code to `main`"); `System.out` as the only observability in the codebase.
+- Do: Use a logger for events and failures (WARN for expected rejections, ERROR for bugs). Write program output through an injected `PrintStream`/`Writer` that only `main` binds to `System.out`. Helpers return an exit code or throw; only `main` calls `System.exit`. Say in the README where the logging boundary is.
+- Don't: Log and print the same message, hard-wire `System.out` in services, or exit from deep inside the program.
+- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
 
 ### R20. Make tests independent, location-proof, deterministic and fast
-- Seen: 3 labs, 9 findings | Severity: high | Category: Test hygiene | Last seen: 2026-12-04
-- Grader said: a test reads `data/` by relative path and fails from another working directory; a test reads the committed `data/` directory, so it depends on repo state rather than a fixture; assertions depend on static global counters shared across tests; `@RepeatedTest(20)` over real data is slow; a hand-rolled harness keeps `FAILURES`/`checks` as static mutable state; a load test runs 100 full tallies in the unit suite; a test calls `Main.main` and mutates global `System.out` ("fragile under parallel execution" even with `@ResourceLock`), coupling it to console formatting.
-- Do: Use `@TempDir` fixtures, test resources, or checked-in golden files. Reset or avoid shared static state (`@BeforeEach`), so test order doesn't matter. Inject the output stream (R4) and test through it; assert returned state where possible. Keep one deterministic run, plus a small repeat count only where concurrency needs it; make heavy load runs opt-in (a system property or a separate tag) (standards §9).
-- Don't: Depend on the working directory, committed data, test order, static mutable state, `System.setOut`, or large repeat counts in the default suite.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt
+- Seen: 4 labs, 12 findings | Severity: high | Category: Test hygiene | Last seen: 2026-12-06
+- Grader said: tests read the committed `data/` by relative path; assertions depend on static global counters; `@RepeatedTest(20)` or `RUNS = 50` concurrent runs over real data make the suite slow; a test asserts `SAMPLE_FILES = 150`, hard-coding the data set size; 200 ms timing limits "can be flaky on loaded CI"; a test calls `Main.main` and swaps `System.out`.
+- Do: Use `@TempDir` fixtures or test resources, and derive expected counts from the fixture you built. Avoid shared static state. Inject the output stream (R4). Keep one deterministic run plus a small repeat count where concurrency needs it; tag heavy runs as slow or make them opt-in. Give timing tests wide margins (seconds, not milliseconds) and say why in a comment (standards §9).
+- Don't: Depend on the working directory, committed data, test order, static mutable state, `System.setOut`, tight timing, or large repeat counts in the default suite.
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
 
-### R2. Fix known weaknesses; don't just admit them in the README
-- Seen: 3 labs, 4 findings | Severity: high | Category: Correctness & robustness, Structure & architecture, Documentation | Last seen: 2026-12-04
-- Grader said: README admits money is still `double` and that a method still branches on a type; extension steps contradict "no existing class changes"; README admits amounts above a threshold overflow but the code neither guards nor documents it in-line (Level 2); README admits logging was deferred, so a store outage leaves no trace; scheme constants "flagged as a known next step" still cited.
-- Do: Before writing a "limitations" line, try to fix it. If it truly stays, guard it in code (a named exception), give the risk, why it's acceptable for this lab, and what you'd do next. Re-read the README for statements that contradict each other or your design claims.
-- Don't: Write "acknowledged but left" or "still does X" as a throwaway line.
-- Sources: 2026-12-04-pharmacy-lab.md, 2026-12-04-loyalty-points-lab.md, 2026-12-04-loyalty-lab-student-b.md
+### R2. Fix known weaknesses; don't just admit them
+- Seen: 5 labs, 8 findings | Severity: high | Category: Correctness & robustness, Structure, Documentation | Last seen: 2026-12-06
+- Grader said: README admits money is still `double`, "either fix it or state explicitly why it is out of scope"; an admitted overflow with no guard (Level 2); logging deferred, so an outage leaves no trace; a HANDOVER row with `–` under "Guarded by" while every other row cites a test; `shutdownNow()` only interrupts running tasks, "worth a comment on the residual risk".
+- Do: Before writing a "limitations" line, try to fix it. If it truly stays, guard it in code, state the risk, why it's out of scope for this lab, and what you'd do next. Every row of a risk/handover table names its guard (a test, a policy item) or says "unguarded" with the reason.
+- Don't: Write "acknowledged but left" or leave a blank guard cell.
+- Sources: 2026-12-04-pharmacy-lab.md, 2026-12-04-loyalty-points-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
 
-### R19. Keep error messages null-safe and detailed; no silent catches
-- Seen: 2 labs, 3 findings | Severity: high | Category: Error handling & observability | Last seen: 2026-12-04
-- Grader said: `e.getCause().getMessage()` can NPE when the message is null; a catch with only a comment swallows detail; a default uncaught-exception handler only increments a counter and discards the exception.
-- Do: Build messages null-safely (fall back to the cause's class name; `Objects.toString(msg, cause.getClass().getSimpleName())`). Every catch and handler either rethrows with context, returns a result, or logs (debug is fine for expected cases) with the offending value and stack trace.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md
+### R7. Wire dependencies in one place, inject configuration, keep policy out of the orchestrator
+- Seen: 4 labs, 9 findings | Severity: high | Category: Structure & architecture | Last seen: 2026-12-06
+- Grader said: registry assembled in `main` and rebuilt in a test; a facade in `model/`; a static `DEFAULT_DATA_DIR = Path.of("data")` with no override; static factories as a hidden global while the README claims injection; the zone catalogue baked into a static factory on the repository; heavy-item threshold and surcharge hard-coded in the calculator instead of a `SurchargePolicy`.
+- Do: Put wiring and catalogue data in one composition/config class that `main` and tests both use; keep repositories pure lookups. Put tunable business rules behind a policy object injected into the orchestrator. Pass paths and settings through constructors, with `main` taking overrides from arguments or properties.
+- Don't: Duplicate wiring, reach for static paths or factories from services, or hard-code rules in the class that orchestrates them.
+- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
 
-### R16. Use full-word names that say what they hold
-- Seen: 2 labs, 4 findings | Severity: high | Category: Readability & naming | Last seen: 2026-12-04
-- Grader said: `Path f` and `String[] p` break the otherwise full-word naming; an anonymous `BufferedReader` subclass would be clearer as a named class; `expectedScalar` actually holds held cases and should be `expectedHeld`.
-- Do: Full-word names for every parameter and local (`file`, `fields`); single letters only for loop counters and obvious lambda parameters (standards §3.1). Rename variables when their meaning changes, and mirror the field they correspond to. Turn anonymous subclasses with real behaviour into small named classes.
-- Don't: Let one short or stale name slip in among good ones; the grader notices inconsistency.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md
+### R3. Never use double/float for money; keep numeric types honest (Level 2)
+- Seen: 3 labs, 10 findings | Severity: high | Category: Correctness & robustness, Readability & naming | Last seen: 2026-12-06
+- Grader said: `double` multipliers mixed with BigDecimal; `(int)(x * 1.5)` truncation; `int` multiply can overflow; `intValue()` silently truncates and the README admits it (Level 2); `merge(..., Long::sum)` can overflow; multipliers stored as strings (`"1.5"`) and parsed in the constructor, and money factories taking `String`, "so the type is honest" only with `new BigDecimal("1.5")`.
+- Do: `BigDecimal` with explicit scale and `RoundingMode`, or integer minor units. Hold decimals as `BigDecimal` fields from the start; if a factory takes strings for exactness, say so in its Javadoc. Convert with `intValueExact()` or a range check. `Math.addExact`/`multiplyExact` where values grow. Break chained calculations into named locals.
+- Don't: Mix `double` and `BigDecimal`, keep numbers as strings, or call `intValue()`/`longValue()` on a BigDecimal.
+- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
+
+### R5. Validate and normalise every entry point at construction
+- Seen: 4 labs, 12 findings | Severity: high | Category: Security & data protection (3x), Correctness & robustness, Readability | Last seen: 2026-12-06
+- Grader said: couldn't confirm every entry point rejects null/blank; a field validated only at use time; parsed fields not trimmed; ids with no length or character rule; an exception echoes the raw amount; a list constructor without `requireNonNull`; `baseCost(weightKg)` and `applyTo(cost)` with no null check, so a plug-in passing null gets an NPE "with no domain message".
+- Do: Validate in every constructor, factory, parser and public method (`Objects.requireNonNull(value, "fieldName")` before use, blank checks alike, ranges, id length and pattern) so an invalid object can't exist and bad input fails with a domain message. State input format assumptions in a comment and the normalisation policy in the README.
+- Don't: Validate only later, accept unbounded ids, or reflect raw input into logged messages.
+- Sources: 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
+
+### R16. Use full-word names that say what they hold and do
+- Seen: 4 labs, 7 findings | Severity: high | Category: Readability & naming | Last seen: 2026-12-06
+- Grader said: `Path f`, `String[] p`, a Python loop `for i in items`; `expectedScalar` that holds held cases; switch cases binding pattern variables `d`/`e` that are never used ("use `case Domestic ignored ->`"); `StressCounts` also controls printing, so "the name hides that it also controls output".
+- Do: Full-word names for every parameter and local (`file`, `item`); single letters only for loop counters (standards §3.1). Name unused pattern variables `ignored` (or `_` on Java 22+). Rename when meaning changes. A class name covers everything it does; if it can't, split the class (R25).
+- Don't: Let one short or stale name slip in among good ones.
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, psk
+
+### R17. Keep one source of truth for shared formats and constants
+- Seen: 5 labs, 9 findings | Severity: high | Category: Structure & architecture, Configuration | Last seen: 2026-12-06
+- Grader said: one output format built in two classes; `FILES = 150` magic constants tied to sample data, sitting among runtime constants; `SPEND_PER_POINT` buried in a rule class; a timeout implied only by the README; `VERSION=1.2` duplicated in config, README and `/version`; business-tunable values compiled in (accepted, still noted).
+- Do: Put shared formats, messages and magic values in one constant or formatter. Group constants by use (generation vs runtime) and comment those tied to sample data. Keep business numbers together in config and every limit as a named constant where it's enforced. Have one source for the version, or note the coupling.
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+
+### R11. Keep exactly one build path, preferably Maven, and pin it
+- Seen: 4 labs, 7 findings | Severity: high | Category: Build & delivery, Configuration, Test hygiene | Last seen: 2026-12-06
+- Grader said: no `pom.xml`, so tests aren't reproducible; README leads with a hand-written `javac` line; an unused pom beside raw `javac`, "either wire the build through Maven or remove the POM"; build instructions use raw `javac` while the tests need Maven.
+- Do: Commit `pom.xml` with pinned versions and make README steps `mvn clean verify` / `mvn test`. A single-file starter run with `javac`/`java` and no tests may drop the pom; what matters is one path that builds and tests.
+- Don't: Keep a build file nothing uses, or document a build that can't run the tests.
+- Sources: 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, psk
+
+### R12. Don't commit machine-specific artefacts
+- Seen: 3 labs, 4 findings | Severity: high | Category: Configuration, Build & delivery | Last seen: 2026-12-06
+- Grader said: committed build logs and evidence files contain absolute local paths (`C:\Users\<name>\Desktop\...`); a baseline file captured the IntelliJ command line.
+- Do: Commit only program output (run from the terminal, or trim the header). Scan text artefacts for `C:\Users`, `/home/`, `/Users/` before committing; the scanner flags them.
+- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
+
+### R19. Keep error messages null-safe, specific and complete
+- Seen: 3 labs, 5 findings | Severity: high | Category: Error handling & observability | Last seen: 2026-12-06
+- Grader said: `e.getCause().getMessage()` can NPE; a catch with only a comment; an uncaught-exception handler that only counts; a stress failure printed with `ex.toString()`, losing the cause chain built elsewhere; a vague `"worker failed"` message.
+- Do: Build messages null-safely (fall back to the cause's class name). Reuse one helper to render an exception with its cause chain everywhere. Name the cause class and the item (file, line) in every failure message. Every catch rethrows with context, returns a result, or logs.
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, psk
+
+### R26. Assert your own contract precisely, and name tests for what they prove
+- Seen: 4 labs, 10 findings | Severity: high | Category: Test hygiene | Last seen: 2026-12-06
+- Grader said: failure tests assert only the exception type; a test relies on `HashMap.get(null)`; a test asserts behaviour the interface never promises; asserting `java.io.IOException: disk error` or `Objects.requireNonNull` messages couples tests to the implementation (cited in two more labs); one exception branch asserts a field but not its message; a test name claims a pricing rule when it only proves the seam.
+- Do: For your own exceptions, assert your message or field (`var thrown = assertThrows(...)`). For wrapped JDK exceptions, assert your prefix and `getCause()` type; for JDK-generated ones, the type only. Document a contract before testing it. Name each test for exactly what its assertions prove.
+- Don't: Leave bare `assertThrows` for your own exceptions, assert JDK text, or overstate in a test name.
+- Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+
+### R31. In scripts and web handlers, guard every destructive or failing step (Level 2)
+- Seen: 2 labs, 12 findings | Severity: high | Category: Correctness & robustness, API & database hygiene, Configuration | Last seen: 2026-12-06
+- Grader said: `find ... -delete` with no directory check; the access-log write after the response is sent isn't wrapped (both Python labs, Correctness Level 2 both times); `item['name']` assumed present; `/version` returns 200 with `"?"`; config loaded into module globals at import; `open()` with no encoding guard; `serve_forever()` on `0.0.0.0` with no graceful shutdown or comment; a test edits a script with `sed` without checking it took effect.
+- Do: `set -euo pipefail` and existence checks before destructive commands. Wrap side-effect I/O and log failures to stderr. Skip and log malformed records. Return accurate status codes. Load config at startup, not import. Pass `encoding=` to `open()`. Handle shutdown (`KeyboardInterrupt`, `server_close()`), or comment why not. Assert that test setup took effect.
+- Don't: Let one bad input or unwritable path turn into a traceback per request.
+- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, psk
+
+### R33. Make every deliverable render correctly
+- Seen: 3 labs, 8 findings | Severity: high | Category: Readability, Documentation | Last seen: 2026-12-06
+- Grader said: a pasted code snippet double-spaced with blank lines between every member; a comparison table that lost its pipes, so "the key design argument renders as an unreadable list"; a sentence hard-wrapped mid-line; two tables cut off mid-row; an assumptions list numbered 11, 13, 12.
+- Do: Preview every markdown file rendered (GitHub or IDE preview) before submitting, and when pasting a deliverable into a form, paste the rendered text or check it after pasting. Keep tables with header and pipes, code in fenced blocks with normal spacing, paragraphs unwrapped or wrapped at sentence ends, numbered lists sequential.
+- Don't: Submit a document you haven't seen rendered.
+- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, psk
 
 ### R29. Make every rubric deliverable readable, explicit and verifiable
-- Seen: 2 labs, 6 findings | Severity: high | Category: Rubric (final grade), Documentation | Last seen: 2026-11-27
-- Grader said: ANALYSIS.md / DESIGN_NOTES.md "content was not provided" or "appears truncated", so analysis and reasoning marks were held back; "does not explicitly designate and justify one of these as 'the one improvement'" (lost 40% of that criterion); added validation changed behaviour the brief said to preserve, without being flagged as deliberate; the original program is not in the repo, so old and new can't be run side by side; a `git worktree add <sha>` route to the original isn't reproducible.
-- Do: Keep each deliverable short and focused, and repeat its key conclusions in a README section that links it. Use the brief's exact wording as headings ("The one improvement beyond the brief: <name>", with why it matters to this business). List every behaviour deviation under "Deliberate deviations". Keep the original program in the repo (`docs/original/` or a tag) with a command to run it.
-- Don't: Bury the chosen improvement among several, change preserved behaviour silently, or rely on a long deliverable being read to the end.
-- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt
+- Seen: 3 labs, 9 findings | Severity: high | Category: Rubric (final grade), Documentation, Test hygiene, Correctness | Last seen: 2026-12-06
+- Grader said: ANALYSIS.md "not provided" or "appears truncated", so marks were held back; the one improvement not explicitly designated; changed behaviour not flagged as deliberate; the original program not in the repo; claims like "21 tests" and "the diff runs on every build" asserted only in prose, "cite the test class or paste the `mvn test` summary"; the required order (diagnosis before code) only inferable, so "confirm the commit hash of DIAGNOSIS.md".
+- Do: Keep deliverables short, with key conclusions repeated in the README. Use the brief's wording as headings. List deliberate deviations. Keep the original program with a run command. Back each claim with pasted evidence (test summary, test class name, CI link). When the brief requires an order of work, cite the commit hashes that show it.
+- Don't: Rely on a long deliverable being read to the end, or on claims the reader can't check.
+- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+
+### R32. State what a service exposes and keep its config out of the repo path
+- Seen: 1 lab, 3 findings | Severity: high | Category: Security & data protection (3x) | Last seen: 2026-12-06
+- Grader said: the server binds `0.0.0.0` with no auth, "note in HANDOVER that only 8080 is exposed"; `UPSTREAM_URL=http://...` needs "a comment that this must never point off-host without TLS"; the config path falls back to a repo-relative file.
+- Do: Document each listening port, its interface and whether it needs auth. Comment plain-HTTP URLs with why they're safe (loopback only). Require the config path from the environment in deployment (the unit file sets it) and fail clearly if it's missing.
+- Don't: Bind every interface or fall back to repo files without saying why.
+- Sources: psk
+
+### R34. Keep hygiene files complete and version pinning consistent
+- Seen: 2 labs, 3 findings | Severity: high | Category: Configuration & dependency hygiene | Last seen: 2026-12-06
+- Grader said: `.gitignore` covers only `__pycache__/` and `*.pyc`, "add `*.tar.gz`, `.env`, and editor files"; the surefire version pinned inline while other plugins use properties; a default path built with `os.path.dirname(__file__)` and `..` is fragile.
+- Do: `.gitignore` covers build output, archives, env files, IDE folders and OS files from the first commit. Pin every dependency and plugin version the same way (all in `<properties>`). Resolve default paths with `abspath`/`Path.resolve`, or require them from config.
+- Sources: psk
 
 ### R28. Protect personal data, not just secrets
 - Seen: 2 labs, 5 findings | Severity: high | Category: Security & data protection (3x) | Last seen: 2026-12-04
-- Grader said: `toString()` prints a customer's full name (phones were masked, names weren't); `getTransactions()` exposes full patient and prescriber history to any caller; an exception message echoes the raw amount; catalog data rendered into HTML unescaped (XSS); a deploy script copies whole directories, so a stray secret would ship.
-- Do: Mask or omit personal fields in `toString()` and logs consistently. Return narrow queries (by customer, by id) instead of whole histories, or document the method as internal. Escape output rendered into HTML. Deploy an explicit file list.
+- Grader said: `toString()` prints a customer's full name; `getTransactions()` exposes full history; an exception echoes the raw amount; catalog data rendered into HTML unescaped; a deploy script copies whole directories.
+- Do: Mask or omit personal fields in `toString()` and logs consistently. Return narrow queries. Escape output rendered into HTML. Deploy an explicit file list.
 - Don't: Mask one personal field and print another, or hand out full records "for convenience".
 - Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-loyalty-lab-student-b.md
 
 ### R30. Keep whitespace and formatting consistent
-- Seen: 2 labs, 6 findings | Severity: high | Category: Readability & naming | Last seen: 2026-11-27
-- Grader said: trailing spaces after `{` and enum constants; stray whitespace on blank lines; two trailing blank lines at end of file; two consecutive blank lines before a class; a trailing blank line before a closing brace; mis-indented Javadoc; a wrapped message line indented one space off the 4-space continuation style.
-- Do: Run the IDE formatter on every file and strip trailing whitespace on save; end files with one newline; one blank line between members; continuation indent consistent across files. The scanner flags trailing whitespace and blank-line runs.
-- Don't: Hand-edit indentation, or leave formatting to the last commit.
-- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md
+- Seen: 2 labs, 7 findings | Severity: high | Category: Readability & naming | Last seen: 2026-12-06
+- Grader said: trailing spaces; whitespace on blank lines; doubled blank lines; mis-indented Javadoc and continuation lines; five Python modules imported on one line ("one import per line per PEP 8").
+- Do: Run the formatter on every file (PEP 8 for Python), strip trailing whitespace, end files with one newline, one blank line between members, one import per line. The scanner flags trailing whitespace, blank-line runs and multi-imports.
+- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, psk
 
-### R31. In scripts and web handlers, guard every destructive or failing step (Level 2)
-- Seen: 1 lab, 8 findings | Severity: high | Category: Correctness & robustness, API & database hygiene, Configuration | Last seen: 2026-11-27
-- Grader said: `find "$LOG_DIR" ... -delete` with no check that the directory exists; the access-log write isn't wrapped, so an unwritable log dir raises after the response is sent; `item['name']` assumed present, so one bad item 500s the whole page; `/version` returns 200 with `"?"` when the value is missing; only `do_GET` implemented, so other methods get an unlogged 501; config loaded into module globals at import time; a log directory hard-coded in a script while the app reads it from config; a test edits the real script with `sed` without checking the substitution happened.
-- Do: Check that directories and variables exist before destructive commands (`set -euo pipefail`, `[ -d "$DIR" ] || exit 1`). Wrap side-effect I/O and log failures. Skip and log malformed records instead of failing the whole response. Return accurate status codes (500 or 503 with a message, not 200 with a placeholder). Handle or explicitly reject every HTTP method, logged. Read every path and setting from the same config/env source, loaded at startup, not import. Assert that test setup steps took effect.
-- Don't: Let one bad input or one unwritable path turn into a traceback per request.
-- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md
+### R27. Make entities deterministic and class hierarchies consistent
+- Seen: 3 labs, 5 findings | Severity: high | Category: Structure, Correctness, Readability | Last seen: 2026-12-06
+- Grader said: an entity self-generates `UUID.randomUUID()`; one leaf class not `final` while its sibling is; bases not `sealed`; asymmetric switch cases with no comment; `UnknownServiceLevelException` requires a cause while sibling `UnknownZoneException` doesn't, an "inconsistent shape across the exception hierarchy".
+- Do: Inject ids through constructors. Make leaves `final` and bases `sealed ... permits`. Give sibling classes the same constructor shapes and modifiers. Comment a case handled differently on purpose.
+- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+
+### R18. Handle the failure path of every operation
+- Seen: 2 labs, 4 findings | Severity: high | Category: Correctness & robustness | Last seen: 2026-12-06
+- Grader said: on timeout, futures were never cancelled; a counter recorded a close before `super.close()`; `shutdownNow()` cancels queued tasks but a task ignoring interrupts could still delay `close()`.
+- Do: On timeout or error, cancel outstanding `Future`s and `shutdownNow()`, and comment what happens to a task that ignores interrupts. Update counters only after the operation succeeds. See R23 for reporting a timeout as a timeout.
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+
+### R15. Scope coverage and mutation tools to business code, and say so
+- Seen: 2 labs, 2 findings | Severity: high | Category: Configuration, Documentation | Last seen: 2026-12-06
+- Grader said: PIT `targetClasses` includes the demo class; the README states a 100% gate without mentioning the `Demo` exclusion.
+- Do: Point PIT/JaCoCo at business packages, exclude `main`/demo/wiring, and list the exclusions beside the gate in the README.
+- Sources: 2026-12-04-loyalty-points-lab.md, psk
+
+### R22. Make every technical claim in analysis docs correct and confirmed (Level 2)
+- Seen: 2 labs, 3 findings | Severity: high | Category: Correctness & robustness, Documentation | Last seen: 2026-12-04
+- Grader said: ANALYSIS.md claims "NaN is silently accepted" for a BigDecimal, which is impossible; DIAGNOSIS.md admits an exception name was never confirmed.
+- Do: Reproduce every behaviour you describe (a test, a run, the stack trace) before writing it down, and quote the real output. Mark inferences as inferences.
+- Don't: Copy generic failure modes onto types where they can't happen.
+- Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md
 
 ### R6. Prove "behaves the same" claims with an automated golden-output test
 - Seen: 1 lab, 2 findings | Severity: high | Category: Correctness & robustness, Test hygiene | Last seen: 2026-12-04
-- Grader said: behaviour parity checked by eyeballing output against a text file; no test asserts the output matches the expected-output file.
-- Do: When the brief says behaviour must be preserved, add a test that runs the program (capturing output via the injected stream, R4) and compares it to the committed expected-output file.
-- Don't: Rely on manual comparison.
+- Grader said: parity checked by eyeballing output against a text file.
+- Do: When behaviour must be preserved, add a test that runs the program through the injected stream (R4) and compares it to the committed expected-output file. Paste its name in the README (R29).
 - Sources: 2026-12-04-pharmacy-lab.md
 
-### R24. Catch narrowly, log what you catch, and don't relabel programming errors (Level 2)
-- Seen: 3 labs, 8 findings | Severity: high | Category: Error handling & observability | Last seen: 2026-12-04
-- Grader said: catching `RuntimeException` around a repository call relabels programming errors as `MemberLookupException` (cited in both students' loyalty labs, even when a comment justified it); a store failure wrapped but never logged, with the README admitting logging was deferred; catching `ArrayIndexOutOfBoundsException` to detect a short line; Python `except Exception` swallowing the error into `type(exc).__name__` and a bare 500, and a silenced `log_message` (Error handling went to Level 2); a domain exception extending `IllegalArgumentException`, so generic catches lose its meaning.
-- Do: Catch only the exception types the call documents (or your own), wrap them with context, and log the cause once at the boundary. Give domain exceptions their own base class (`PharmacyException extends RuntimeException`). Distinguish failure kinds (timeout vs not found vs invalid). Let programming errors (NPE, IAE from your own code, AIOOBE) surface.
-- Don't: `catch (RuntimeException | Exception | Throwable e)` or `except Exception` around business calls, swallow errors into a type name, silence a logger, or catch JDK runtime exceptions to make decisions.
-- Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-11-27-realty-pharmacy-brightline-graded.md
-
-### R26. Assert your own contract precisely: your messages and fields, not JDK text or unpromised behaviour
-- Seen: 2 labs, 7 findings | Severity: high | Category: Test hygiene | Last seen: 2026-12-04
-- Grader said: missing-amount, missing-id and blank-id tests assert only the exception type while the README promises "one detail" per failure test; a null-id test relies on `HashMap.get(null)`; a `returnsEmptyForANullId` test asserts behaviour the interface never promises (cited in two students' loyalty labs); asserting the full message including `java.io.IOException: disk error` couples the test to JDK formatting; asserting the `Objects.requireNonNull` message `"seenAgain"` tests an implementation detail.
-- Do: For exceptions you define, keep the result and assert your message or field: `var thrown = assertThrows(X.class, ...); assertEquals("...", thrown.getMessage());`. For wrapped JDK exceptions, assert your prefix and `getCause()` type. For JDK-generated exceptions (NPE from `requireNonNull`), assert the type only. Document a contract in the interface (Javadoc) before testing it, or drop the test.
-- Don't: Leave a bare `assertThrows(...)` for your own exceptions, assert JDK message text, or test incidental behaviour of a collection.
-- Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt
-
 ### R9. Test interactions, edges and contracts, not only easy values
-- Seen: 1 lab, 3 findings | Severity: medium | Category: Test hygiene | Last seen: 2026-12-04
-- Grader said: no test for a tier combined with a bonus; no null-id lookup test for an `Optional` contract; test values {0, 1, 25} too thin.
-- Do: For each pair of interacting features, add a combined case. Test null/empty/invalid inputs on every public contract. Include boundary and large values. Use parameterized tests.
-- Sources: 2026-12-04-loyalty-points-lab.md
-
-### R27. Make entities deterministic and class hierarchies deliberate
-- Seen: 1 lab, 4 findings | Severity: medium | Category: Structure & architecture, Correctness & robustness, Readability | Last seen: 2026-11-27
-- Grader said: an entity self-generates `UUID.randomUUID()`, coupling identity to the model and making runs non-deterministic (cited in two categories); `PrescriptionMedication` not `final` while sibling `OverTheCounterMedication` is; abstract bases not `sealed`, so the compiler can't check the hierarchy; the sealed-type switch's two cases are asymmetric with no comment saying why.
-- Do: Inject ids (or derive them deterministically) through the constructor or a factory. Make every leaf class `final` and bases `sealed ... permits` unless extension is intended and documented. Comment a case that is handled differently on purpose.
-- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt
-
-### R25. Give each class and method one job; keep tooling out of production code
-- Seen: 1 lab, 2 findings | Severity: medium | Category: Structure & architecture | Last seen: 2026-12-04
-- Grader said: `generate()` (test-data tooling) lives in the production class with the tally logic; `tally` mixes orchestration, timeout policy and result aggregation in one method. (It accepted the single-file design itself.)
-- Do: Move data generators and fixtures to test code or a separate tool class (a separate section at least, in a single-file lab). Extract aggregation, timeout handling and orchestration into separate methods.
-- Don't: Mix generation, policy and aggregation in one method, even when the lab keeps everything in one file.
-- Sources: 2026-12-04-cannery-lab-student-b-first-pass.md
-
-### R17. Keep one source of truth for shared formats and constants
-- Seen: 3 labs, 6 findings | Severity: high | Category: Structure & architecture, Configuration | Last seen: 2026-12-04
-- Grader said: the same output string format is built in a generator and in an accumulator, so the two can drift; `FILES = 150` / `RECORDS_PER_FILE = 60` are magic constants tied to sample data; business constants live in code (accepted for a lab, still noted); `SPEND_PER_POINT` buried in a rule class instead of beside the other scheme numbers; a one-minute timeout implied only by the README instead of a named constant where it's enforced.
-- Do: Put formats, messages and magic values used by more than one class into one formatter or constant, and have both sides use it (standards §2.2 DRY). Name and comment constants tied to sample data so they aren't read as production limits. Keep all scheme/business numbers together in the config class, and every limit (timeouts, sizes) as a named constant where it's enforced.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt
-
-### R18. Handle the failure path of every operation
-- Seen: 1 lab (2 submissions), 3 findings | Severity: medium | Category: Correctness & robustness | Last seen: 2026-12-04
-- Grader said: on timeout, futures were never cancelled, so a blocked worker may keep running; a counter recorded a close before `super.close()`, so a failed close still counted (cited again in a later, modular rebuild of the same lab).
-- Do: On timeout or error, cancel outstanding `Future`s (`cancel(true)`) as well as `shutdownNow()`, and say what happens to blocked I/O. Update counters and flags only after the operation succeeds (`super.close(); closed = true;`). See R23 for reporting a timeout as a timeout.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-modular-java-advanced.txt
+- Seen: 2 labs, 5 findings | Severity: medium | Category: Test hygiene | Last seen: 2026-12-06
+- Grader said: no test for a tier combined with a bonus; test values {0, 1, 25} too thin; scripts covered by only three checks; no tests for `/health`, `/version` or the 500 path.
+- Do: Add combined cases for interacting features, null/invalid inputs on every contract, boundaries, parameterized tests. For a server, test each endpoint and the error path against a threaded server on an ephemeral port; test each script's exit codes.
+- Sources: 2026-12-04-loyalty-points-lab.md, psk
 
 ### R8. Use polymorphism fully: no residual type checks
 - Seen: 1 lab, 1 finding | Severity: medium | Category: Structure & architecture | Last seen: 2026-12-04
-- Grader said: `dispense` still branches on `PRESCRIPTION` for one output detail, undermining the polymorphism claim.
-- Do: Move type-specific behaviour (including formatting) into the subtype. Search for `instanceof`, `switch` on a type enum, and `getType() ==` after a polymorphism refactor.
+- Grader said: `dispense` still branches on `PRESCRIPTION` for one output detail.
+- Do: Move type-specific behaviour into the subtype. Search for `instanceof`, type-enum switches and `getType() ==` after the refactor.
 - Sources: 2026-12-04-pharmacy-lab.md
 
 ### R10. Make sure no custom exception can escape uncaught
 - Seen: 1 lab, 1 finding | Severity: medium | Category: Error handling & observability | Last seen: 2026-12-04
-- Grader said: confirm no other call site can let the exception escape and crash the run.
-- Do: Trace every throw site of each custom exception to its catch. Catch at one boundary, and say in the README which class that is. Test the failure path.
+- Do: Trace every throw site of each custom exception to its catch; catch at one boundary named in the README; test the failure path.
 - Sources: 2026-12-04-pharmacy-lab.md
 
 ### R14. Root packages in the project, never bare generic names
 - Seen: 1 lab, 1 finding | Severity: low | Category: Readability & naming | Last seen: 2026-12-04
-- Grader said: top-level packages `enums` and `exception` are generic.
-- Do: `com.<org>.<project>.<layer>`, per standards §3.5 and §11.1. Exception: a single-file starter the brief keeps in the default package was accepted as is.
+- Do: `com.<org>.<project>.<layer>` (standards §3.5, §11.1), not top-level `enums`/`exception`. A default-package starter the brief keeps was accepted.
 - Sources: 2026-12-04-pharmacy-lab.md
-
-### R15. Scope coverage and mutation tools to business code
-- Seen: 1 lab, 1 finding | Severity: low | Category: Configuration & dependency hygiene | Last seen: 2026-12-04
-- Grader said: PIT `targetClasses` includes the demo class, inflating the mutant count.
-- Do: Point PIT `targetClasses` / JaCoCo includes at business packages; exclude `main`/demo/wiring classes.
-- Sources: 2026-12-04-loyalty-points-lab.md
 
 <!-- RULES END -->

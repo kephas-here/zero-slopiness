@@ -298,6 +298,46 @@
       "description": "print() in Python code: fine in a CLI, sloppy in library or web code",
       "regex": "^\\s*print\\(",
       "extensions": [".py"]
+    },
+    {
+      "id": "system-exit",
+      "severity": "low",
+      "description": "System.exit outside main makes the method untestable; return an exit code to main instead (R4)",
+      "regex": "\\bSystem\\.exit\\(",
+      "extensions": [".java"],
+      "source": "R4"
+    },
+    {
+      "id": "cli-arg-parse",
+      "severity": "medium",
+      "description": "CLI argument parsed straight from args[]; validate it and print a usage message instead of a stack trace (R23)",
+      "regex": "\\b(Integer|Long|Double)\\.(parse\\w*|valueOf)\\(\\s*args\\[",
+      "extensions": [".java"],
+      "source": "R23"
+    },
+    {
+      "id": "noop-rethrow",
+      "severity": "low",
+      "description": "catch that only rethrows what it caught; remove it or state the policy plainly (R24)",
+      "regex": "catch\\s*\\([^)]*\\b(\\w+)\\)\\s*\\{\\s*throw\\s+\\1\\s*;\\s*\\}",
+      "extensions": [".java"],
+      "source": "R24"
+    },
+    {
+      "id": "python-silenced-log",
+      "severity": "medium",
+      "description": "Request logging silenced; keep a stderr line so errors stay visible (R24)",
+      "regex": "def\\s+log_message\\s*\\([^)]*\\)\\s*:\\s*(pass|return)\\b",
+      "extensions": [".py"],
+      "source": "R24"
+    },
+    {
+      "id": "python-open-no-encoding",
+      "severity": "low",
+      "description": "Text-mode open() without encoding=; behaviour depends on the machine's locale (R31)",
+      "regex": "\\bopen\\((?![^)]*encoding\\s*=)(?![^)]*['\"][rwax+]*b[rwax+]*['\"])[^)]*\\)",
+      "extensions": [".py"],
+      "source": "R31"
     }
   ]
 }
