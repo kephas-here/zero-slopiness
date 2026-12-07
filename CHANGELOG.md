@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 (round 5: skim pass)
+- Processed 1 report: a well-packaged cannery rescue, actual −3.76 (8 units), which the skill had predicted at −6.59 (14 units).
+- `grade` now runs two passes and reports two numbers: a **skim pass** that reads like the grader (each file once, README, commit subjects; 2–3 most visible findings per category) sets **Expected**, and the existing deep pass (scan, standards, running the code) sets **Worst case**. Ready when neither pass has a Level 2 left.
+- `grader-profile.md`: 15 reports. Test hygiene can be Level 0, so only Readability and Correctness are always present. New behaviours: it skims and doesn't run code; it misreads (newest-first commit list read as oldest-first, a wrong JDK claim) and the misreadings count. New Build Level 2 trigger: a run of `chore:` WIP commits on docs with wrong prefixes.
+- Rules updated: R7, R13, R16, R17, R18, R19, R23, R29. Checklist: commit order listed oldest first; no vague `chore:` runs.
+
 ## 2026-12-06 (round 4: four new labs)
 - Processed 4 reports from one file: a Java batch-job rescue (−6.12), a Python storefront "read it before you touch it" lab (−8.94), an AI-code standards clean-up (−5.18) and an inherited-codebase rescue graded from pasted documents (−3.76). All four fit the 0.4706-pt unit (13, 19, 11 and 8 units).
 - `grader-profile.md`: 14 reports across 8 labs. Configuration can now be Level 0 too, so the floor is Readability, Correctness and Test hygiene. New Level 2 trigger: a god class (CLI, parsing, pool, generation and stress in one class) put Structure at Level 2. A doc-vs-doc contradiction alone stayed at Level 1. New behaviours: grading pasted documents (rendering counts, claims need pasted evidence) and checking numbering and blank cells in logs and tables.

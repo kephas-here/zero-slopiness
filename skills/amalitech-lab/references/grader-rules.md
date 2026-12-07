@@ -17,7 +17,7 @@ See [grader-profile.md](grader-profile.md) for how the grader works and its cate
 
 Severity: **high** = seen in 2+ labs, or in a 3x-weighted category, or tied to a brief requirement, or has pushed a category to Level 2. **medium** = a 2x category, or several findings in one lab. **low** = one finding in a 1x category.
 Rule numbers are stable (the scanner and checklist cite them); the order below is by severity, then how often seen. "Level 2" marks rules whose findings sat in a Level 2 category.
-Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storefront, AI-code standards clean-up, inherited-codebase rescue).
+Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storefront, AI-code standards clean-up, inherited-codebase rescue); `c3` = 2026-12-07-cannery-lab-student-c.md.
 
 ---
 
@@ -39,11 +39,11 @@ Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storef
 - Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-11-27-realty-pharmacy-brightline-graded.md, psk
 
 ### R13. Keep commit history short, conventional, noise-free, buildable and true (Level 2)
-- Seen: 7 labs, 19 findings | Severity: high | Category: Build, delivery & version control | Last seen: 2026-12-06
-- Grader said: near-duplicate "refresh test output", "docs: add final ... evidence" and "chore: final tidy" commits ("squash into fewer meaningful commits"); the same subject twice; subjects over ~72 characters; mixed or missing conventional prefixes; "fix: correct malformed pom.xml" shows a broken build reached history (Build Level 2); `refactor:` for README changes; catch-all "address review findings" commits; merge commits with no rationale; a force-push of `main` mentioned in CONTRIBUTING but not explained in the handover.
+- Seen: 8 labs, 22 findings | Severity: high | Category: Build, delivery & version control | Last seen: 2026-12-07
+- Grader said: near-duplicate "refresh test output", "docs: add final ... evidence" and "chore: final tidy" commits ("squash into fewer meaningful commits"); the same subject twice; subjects over ~72 characters; mixed or missing conventional prefixes; "fix: correct malformed pom.xml" shows a broken build reached history (Build Level 2); `refactor:` for README changes; catch-all "address review findings" commits; merge commits with no rationale; a force-push of `main` mentioned in CONTRIBUTING but not explained in the handover; three `chore:` WIP updates to DIAGNOSIS.md plus `chore:` where `docs:` belonged put Build at Level 2 with no broken build (with an order claim the grader got wrong by reading the newest-first list as oldest-first).
 - Do: Run the build before every commit. Use one convention throughout with accurate prefixes (`feat:`, `fix:`, `refactor:` for code only, `test:`, `docs:`, `build:`, `chore:`), subjects ≤72 characters, one concern per commit. Squash regenerated outputs, duplicates, evidence churn and build repairs into the commit they belong to before pushing (ask the user first). Explain any history rewrite in the handover/README with the reason.
-- Don't: Leave "refresh output", "final tidy", "fix malformed pom", repeated subjects, or unexplained force-pushes in the final history.
-- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+- Don't: Leave "refresh output", "final tidy", "updates to X", "fix malformed pom", repeated subjects, or unexplained force-pushes in the final history.
+- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk, c3
 
 ### R24. Catch narrowly, keep the cause, and don't relabel programming errors (Level 2)
 - Seen: 5 labs, 13 findings | Severity: high | Category: Error handling & observability | Last seen: 2026-12-06
@@ -53,11 +53,11 @@ Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storef
 - Sources: 2026-12-04-loyalty-lab-student-b.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-11-27-realty-pharmacy-brightline-graded.md, psk
 
 ### R23. Validate input before using it, and report the right error (Level 2)
-- Seen: 3 labs, 7 findings | Severity: high | Category: Correctness & robustness, Error handling | Last seen: 2026-12-06
-- Grader said: a short line detected by catching `ArrayIndexOutOfBoundsException`; the count parsed before the type was checked; a timed-out task reported like any other failure; a repository returning `null` would NPE outside the try; `Integer.parseInt(args[i])` on bad CLI input throws a stack trace; a `threads` argument of 0 reaches `newFixedThreadPool` and fails opaquely.
-- Do: Check structure first (field count, null, blank), then the discriminating field, then values, with messages naming the line and field. Validate every CLI argument (number format, range) and print a usage message with a non-zero exit code. Distinguish a timeout from a task failure. Guard every return value that could be null (prefer `Optional`).
-- Don't: Use runtime exceptions as control flow, pass raw CLI values to library calls, or let one failure masquerade as another.
-- Sources: 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-12-04-loyalty-lab-student-b.md, psk
+- Seen: 4 labs, 9 findings | Severity: high | Category: Correctness & robustness, Error handling | Last seen: 2026-12-07
+- Grader said: a short line detected by catching `ArrayIndexOutOfBoundsException`; the count parsed before the type was checked; a timed-out task reported like any other failure; a repository returning `null` would NPE outside the try; `Integer.parseInt(args[i])` on bad CLI input throws a stack trace; a `threads` argument of 0 reaches `newFixedThreadPool` and fails opaquely (CLI parsing cited again, under Error handling); a sort key that returns `Integer.MAX_VALUE` for an id it can't parse, "silently sorting malformed run ids last rather than surfacing them".
+- Do: Check structure first (field count, null, blank), then the discriminating field, then values, with messages naming the line and field. Validate every CLI argument (number format, range) and print a usage message with a non-zero exit code. Distinguish a timeout from a task failure. Guard every return value that could be null (prefer `Optional`). Reject or report a value that doesn't match its expected shape instead of falling back to a sentinel.
+- Don't: Use runtime exceptions as control flow, pass raw CLI values to library calls, hide malformed data behind `MAX_VALUE`/`-1` defaults, or let one failure masquerade as another.
+- Sources: 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-12-04-loyalty-lab-student-b.md, psk, c3
 
 ### R25. Split god classes: one job per class, tooling out of production code (Level 2)
 - Seen: 3 labs, 7 findings | Severity: high | Category: Structure & architecture | Last seen: 2026-12-06
@@ -88,11 +88,11 @@ Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storef
 - Sources: 2026-12-04-pharmacy-lab.md, 2026-12-04-loyalty-points-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
 
 ### R7. Wire dependencies in one place, inject configuration, keep policy out of the orchestrator
-- Seen: 4 labs, 9 findings | Severity: high | Category: Structure & architecture | Last seen: 2026-12-06
-- Grader said: registry assembled in `main` and rebuilt in a test; a facade in `model/`; a static `DEFAULT_DATA_DIR = Path.of("data")` with no override; static factories as a hidden global while the README claims injection; the zone catalogue baked into a static factory on the repository; heavy-item threshold and surcharge hard-coded in the calculator instead of a `SurchargePolicy`.
+- Seen: 5 labs, 10 findings | Severity: high | Category: Structure & architecture, Configuration | Last seen: 2026-12-07
+- Grader said: registry assembled in `main` and rebuilt in a test; a facade in `model/`; a static `DEFAULT_DATA_DIR = Path.of("data")` with no override (cited again for `data` and `output/held-runs.txt`, under Configuration); static factories as a hidden global while the README claims injection; the zone catalogue baked into a static factory on the repository; heavy-item threshold and surcharge hard-coded in the calculator instead of a `SurchargePolicy`.
 - Do: Put wiring and catalogue data in one composition/config class that `main` and tests both use; keep repositories pure lookups. Put tunable business rules behind a policy object injected into the orchestrator. Pass paths and settings through constructors, with `main` taking overrides from arguments or properties.
 - Don't: Duplicate wiring, reach for static paths or factories from services, or hard-code rules in the class that orchestrates them.
-- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
+- Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk, c3
 
 ### R3. Never use double/float for money; keep numeric types honest (Level 2)
 - Seen: 3 labs, 10 findings | Severity: high | Category: Correctness & robustness, Readability & naming | Last seen: 2026-12-06
@@ -109,17 +109,17 @@ Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storef
 - Sources: 2026-12-04-pharmacy-lab.md, 2026-12-04-cannery-tally-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
 
 ### R16. Use full-word names that say what they hold and do
-- Seen: 4 labs, 7 findings | Severity: high | Category: Readability & naming | Last seen: 2026-12-06
-- Grader said: `Path f`, `String[] p`, a Python loop `for i in items`; `expectedScalar` that holds held cases; switch cases binding pattern variables `d`/`e` that are never used ("use `case Domestic ignored ->`"); `StressCounts` also controls printing, so "the name hides that it also controls output".
-- Do: Full-word names for every parameter and local (`file`, `item`); single letters only for loop counters (standards §3.1). Name unused pattern variables `ignored` (or `_` on Java 22+). Rename when meaning changes. A class name covers everything it does; if it can't, split the class (R25).
+- Seen: 5 labs, 9 findings | Severity: high | Category: Readability & naming | Last seen: 2026-12-07
+- Grader said: `Path f`, `String[] p`, a Python loop `for i in items`; `expectedScalar` that holds held cases; switch cases binding pattern variables `d`/`e` that are never used ("use `case Domestic ignored ->`"); `StressCounts` also controls printing, so "the name hides that it also controls output"; a cryptic inline `(char) ('A' + (fileIndex % LINE_COUNT))`; a regex with no note on the input shape it expects.
+- Do: Full-word names for every parameter and local (`file`, `item`); single letters only for loop counters (standards §3.1). Name unused pattern variables `ignored` (or `_` on Java 22+). Rename when meaning changes. A class name covers everything it does; if it can't, split the class (R25). Move cryptic expressions into small named helpers (`lineIdFor(index)`), and put an example of the expected input beside every regex.
 - Don't: Let one short or stale name slip in among good ones.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, psk
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, psk, c3
 
 ### R17. Keep one source of truth for shared formats and constants
-- Seen: 5 labs, 9 findings | Severity: high | Category: Structure & architecture, Configuration | Last seen: 2026-12-06
-- Grader said: one output format built in two classes; `FILES = 150` magic constants tied to sample data, sitting among runtime constants; `SPEND_PER_POINT` buried in a rule class; a timeout implied only by the README; `VERSION=1.2` duplicated in config, README and `/version`; business-tunable values compiled in (accepted, still noted).
+- Seen: 6 labs, 10 findings | Severity: high | Category: Structure & architecture, Configuration | Last seen: 2026-12-07
+- Grader said: one output format built in two classes; `FILES = 150` magic constants tied to sample data, sitting among runtime constants (cited again: "document them as fixed sample-data parameters"); `SPEND_PER_POINT` buried in a rule class; a timeout implied only by the README; `VERSION=1.2` duplicated in config, README and `/version`; business-tunable values compiled in (accepted, still noted).
 - Do: Put shared formats, messages and magic values in one constant or formatter. Group constants by use (generation vs runtime) and comment those tied to sample data. Keep business numbers together in config and every limit as a named constant where it's enforced. Have one source for the version, or note the coupling.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, 2026-12-04-loyalty-lab-student-b.md, 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk, c3
 
 ### R11. Keep exactly one build path, preferably Maven, and pin it
 - Seen: 4 labs, 7 findings | Severity: high | Category: Build & delivery, Configuration, Test hygiene | Last seen: 2026-12-06
@@ -135,10 +135,10 @@ Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storef
 - Sources: 2026-12-04-loyalty-points-lab.md, 2026-12-04-loyalty-lab-student-b.md, psk
 
 ### R19. Keep error messages null-safe, specific and complete
-- Seen: 3 labs, 5 findings | Severity: high | Category: Error handling & observability | Last seen: 2026-12-06
-- Grader said: `e.getCause().getMessage()` can NPE; a catch with only a comment; an uncaught-exception handler that only counts; a stress failure printed with `ex.toString()`, losing the cause chain built elsewhere; a vague `"worker failed"` message.
-- Do: Build messages null-safely (fall back to the cause's class name). Reuse one helper to render an exception with its cause chain everywhere. Name the cause class and the item (file, line) in every failure message. Every catch rethrows with context, returns a result, or logs.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, psk
+- Seen: 4 labs, 8 findings | Severity: high | Category: Error handling & observability, Readability | Last seen: 2026-12-07
+- Grader said: `e.getCause().getMessage()` can NPE; a `describe` that yields "null (...)" and builds its text two different ways; a global default uncaught-exception handler installed and never restored; a catch with only a comment; an uncaught-exception handler that only counts; a stress failure printed with `ex.toString()`, losing the cause chain built elsewhere; a vague `"worker failed"` message.
+- Do: Build messages null-safely (fall back to the cause's class name). Reuse one helper to render an exception with its cause chain everywhere. Name the cause class and the item (file, line) in every failure message. Every catch rethrows with context, returns a result, or logs. Avoid global handlers; if one is needed, save the previous handler, restore it in `finally`, and log what it receives.
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-student-b-first-pass.md, psk, c3
 
 ### R26. Assert your own contract precisely, and name tests for what they prove
 - Seen: 4 labs, 10 findings | Severity: high | Category: Test hygiene | Last seen: 2026-12-06
@@ -162,11 +162,11 @@ Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storef
 - Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, psk
 
 ### R29. Make every rubric deliverable readable, explicit and verifiable
-- Seen: 3 labs, 9 findings | Severity: high | Category: Rubric (final grade), Documentation, Test hygiene, Correctness | Last seen: 2026-12-06
-- Grader said: ANALYSIS.md "not provided" or "appears truncated", so marks were held back; the one improvement not explicitly designated; changed behaviour not flagged as deliberate; the original program not in the repo; claims like "21 tests" and "the diff runs on every build" asserted only in prose, "cite the test class or paste the `mvn test` summary"; the required order (diagnosis before code) only inferable, so "confirm the commit hash of DIAGNOSIS.md".
-- Do: Keep deliverables short, with key conclusions repeated in the README. Use the brief's wording as headings. List deliberate deviations. Keep the original program with a run command. Back each claim with pasted evidence (test summary, test class name, CI link). When the brief requires an order of work, cite the commit hashes that show it.
+- Seen: 4 labs, 10 findings | Severity: high | Category: Rubric (final grade), Documentation, Test hygiene, Correctness, Build | Last seen: 2026-12-07
+- Grader said: ANALYSIS.md "not provided" or "appears truncated", so marks were held back; the one improvement not explicitly designated; changed behaviour not flagged as deliberate; the original program not in the repo; claims like "21 tests" and "the diff runs on every build" asserted only in prose, "cite the test class or paste the `mvn test` summary"; the required order (diagnosis before code) only inferable, so "confirm the commit hash of DIAGNOSIS.md"; in another lab the grader misread the newest-first log and cited the diagnosis as coming after the fix.
+- Do: Keep deliverables short, with key conclusions repeated in the README. Use the brief's wording as headings. List deliberate deviations. Keep the original program with a run command. Back each claim with pasted evidence (test summary, test class name, CI link). When the brief requires an order of work, list the commit hashes that show it in the README, oldest first, labelled as such.
 - Don't: Rely on a long deliverable being read to the end, or on claims the reader can't check.
-- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+- Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk, c3
 
 ### R32. State what a service exposes and keep its config out of the repo path
 - Seen: 1 lab, 3 findings | Severity: high | Category: Security & data protection (3x) | Last seen: 2026-12-06
@@ -201,10 +201,10 @@ Source key: `psk` = 2026-12-06-four-labs-psk.md (batch-job rescue, Python storef
 - Sources: 2026-11-27-realty-pharmacy-brightline-graded.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
 
 ### R18. Handle the failure path of every operation
-- Seen: 2 labs, 4 findings | Severity: high | Category: Correctness & robustness | Last seen: 2026-12-06
-- Grader said: on timeout, futures were never cancelled; a counter recorded a close before `super.close()`; `shutdownNow()` cancels queued tasks but a task ignoring interrupts could still delay `close()`.
-- Do: On timeout or error, cancel outstanding `Future`s and `shutdownNow()`, and comment what happens to a task that ignores interrupts. Update counters only after the operation succeeds. See R23 for reporting a timeout as a timeout.
-- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk
+- Seen: 3 labs, 6 findings | Severity: high | Category: Correctness & robustness | Last seen: 2026-12-07
+- Grader said: on timeout, futures were never cancelled; `InterruptedException` from joining futures propagates and leaves the report unbuilt; futures joined after the try-with-resources pool closed were read as unsafe (wrongly, since `close()` waits, but cited); a counter recorded a close before `super.close()`; `shutdownNow()` cancels queued tasks but a task ignoring interrupts could still delay `close()`.
+- Do: On timeout or error, cancel outstanding `Future`s and `shutdownNow()`, and comment what happens to a task that ignores interrupts. Update counters only after the operation succeeds. Join futures inside the pool's `try` block. Handle `InterruptedException` deliberately: restore the interrupt flag and report the run as incomplete. See R23 for reporting a timeout as a timeout.
+- Sources: 2026-12-04-cannery-tally-lab.md, 2026-12-04-cannery-lab-modular-java-advanced.txt, psk, c3
 
 ### R15. Scope coverage and mutation tools to business code, and say so
 - Seen: 2 labs, 2 findings | Severity: high | Category: Configuration, Documentation | Last seen: 2026-12-06

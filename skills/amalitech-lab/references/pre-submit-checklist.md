@@ -94,4 +94,5 @@ The grader gives one pass only, so this checklist is the real final review.
 - [ ] Every markdown deliverable previewed rendered: tables with pipes, fenced code with normal spacing, no mid-sentence wraps, numbered lists in order (R33)
 - [ ] Claims (test counts, "runs on every build", work order) backed by pasted output, test class names or commit hashes; evidence files indexed in the README; prerequisites with versions (R1, R29)
 - [ ] Every risk/handover table row names its guard (R2)
+- [ ] When the brief requires an order of work, the README lists the commit hashes oldest first, labelled as such; no run of vague `chore:`/"updates to X" commits on docs (R13, R29)
 - [ ] Evidence files have the command and date; no template placeholders; every referenced image is committed (R1)

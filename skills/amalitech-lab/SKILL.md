@@ -40,7 +40,7 @@ The user may call this skill with a command, for example `/amalitech-lab scan` o
 | `fix` | Scan, then fix what it finds | Yes |
 | `trace` | Map every brief requirement to where it is met (file:line) | No |
 | `standards` | Review code against AmaliTech coding standards, citing § numbers | No |
-| `grade` | Mock Professional Hygiene Check in the grader's own format | No |
+| `grade` | Mock Professional Hygiene Check in the grader's own format: expected and worst-case penalty | No |
 | `readme` | Write or rewrite the README from the actual project | Yes (README only) |
 | `ai-log` | Draft or update the AI usage statement (AI-USAGE.md) from what really happened | Yes (that file only) |
 | `help` | Show this table | No |
@@ -76,32 +76,27 @@ The user may call this skill with a command, for example `/amalitech-lab scan` o
 3. Report each violation as `file:line`, `§x.y`, what's wrong, and the fix. Group by section. Don't change anything.
 
 ### grade
-Act as the Professional Hygiene Check. The output has two jobs that pull in different directions, so keep them separate: **predict the score honestly** (calibrated to real reports) and **list findings strictly** (the grader samples, so anything left unfixed may be the thing it cites next time).
+Act as the Professional Hygiene Check, in two passes. The real grader **skims**: it reads each file once, the README and the commit list, and cites the 2–3 most visible problems per category. It doesn't run code or trace deep paths, and it sometimes misreads (a newest-first commit list read as oldest-first, a JDK guarantee it gets wrong). So predict the score from a skim like its own, and use a deep pass to find everything else. Report two numbers: **Expected** (what the grader will most likely give) and **Worst case** (what it would give if it noticed everything).
 
-1. Read `grader-profile.md`, especially **Scoring model**. Run `trace`, `scan`, and `standards` (without fixing). Read the README the way the grader does: check every claim, number, tree, and link against the repo, and look for admitted weaknesses and contradictions.
+1. Read `grader-profile.md`, especially **Scoring model** and **How it behaves**.
 2. **Pick the categories** from the profile's table: the seven core ones, Configuration & dependency hygiene when there's a build file or config, Security & data protection when the code handles external input, personal or financial data, or deployment, and API & database hygiene when it serves HTTP endpoints or uses a database.
-3. **Set a level per category: 0, 1 or 2.**
-   - **Level 0 (category left out)** when, after a real look, you can't name anything specific the grader could cite in it. This is common for Structure, Error handling, Build and Documentation on well-built work. Readability, Correctness, Test hygiene and Configuration have never been at 0, so keep them at 1 unless the code is spotless.
-   - **Level 1** for ordinary lapses, however many.
-   - **Level 2** when the category's findings include something provably wrong (see the profile's Level 2 triggers):
-   - a **verifiable contradiction** between README/analysis docs, config and commit messages (a number or version that differs between files). One contradiction can lift Configuration, Build and Documentation together;
-   - a **false technical claim** in an analysis or diagnosis doc (Correctness and Documentation);
-   - an **admitted but unguarded defect** (README says it overflows/breaks, code has no guard) (Correctness);
-   - **error paths that report the wrong error**: runtime exceptions as control flow, validation in the wrong order, timeout reported as a generic failure (Correctness);
-   - **broken builds in the history**: commits that repair a malformed pom or a syntax error, or mislabelled prefixes (Build);
-   - **coarse error handling**: broad catches that swallow the error, silenced logging (Error handling).
-   Go to Level 3 or higher only for a severe failure: a missing requirement or deliverable, a build or test suite that doesn't run, a crash on the main path, a secret committed, or no tests at all; mark that as an estimate, since no report has shown one.
-4. **Predicted penalty** = sum over categories of level × the category's unit points from the profile. Show it as one number at the top, with the categories that drive it.
-5. **Findings, in the grader's format,** one entry per category:
+3. **Skim pass (sets Expected).** Read like the grader, without running anything:
+   - every source file once, top to bottom; the README and each linked deliverable; the last ~18 commit subjects (note that `git log` lists newest first, and the grader may read it the other way);
+   - note what stands out on a plain read: inconsistent names, magic or cryptic expressions, undocumented regexes, a null-unsafe message, a broad catch, global state, unvalidated CLI input, hard-coded paths, missing message assertions, WIP or mislabelled commits, README claims that the visible code or file list contradicts;
+   - per category, keep the 2–3 most visible findings. Set the level from those alone: **0** when nothing stands out (common for Structure, Error handling, Test hygiene, Build and Documentation on clean, well-packaged work), **1** for ordinary lapses, **2** only for a trigger visible on the page (see the profile's Level 2 triggers: a contradiction between README, config and commits; a false claim in an analysis doc; an admitted unguarded defect; a wrong-error path readable in the code; noisy or mislabelled commit runs; a swallowed error).
+   - Only Readability and Correctness have been present in every report. Don't hold any other category at 1 by default.
+4. **Deep pass (sets Worst case).** Run `trace`, `scan` and `standards` without fixing. Build and run the tests and the program where you can, try bad input and edge cases, and check every README claim against what the code really does. Set each category's level as if every finding were cited.
+5. **Penalties** = sum over categories of level × the category's unit points from the profile. Show both at the top: `Expected −x.xx (n units)`, `Worst case −y.yy (m units)`, with the categories that drive each.
+6. **Findings, in the grader's format,** one entry per category with the Expected level:
    ```
-   * <Category> — Sloppiness Level <n>, −<pts> pts
+   * <Category> — Sloppiness Level <n>, −<pts> pts   (worst case: Level <m>)
       * <one-line summary>
       * <file:line> — <specific finding and fix>
    ```
-   List first the 2–3 findings per category that match rules the grader has already cited (R-rules with `Seen` ≥ 1): these are the likely citations. Then, under **Other risks**, list everything else (standards violations, inaccurate claims, gaps the grader hasn't cited yet) marked "not cited yet". Never drop a real finding just because it won't change the score.
-6. Tie each finding to an R-rule or § where one applies.
-7. End with the fixes that would lower the score most, in order: **Level 2 triggers first** (each saves that category's weight again; one contradiction can cost three categories), then **categories close to Level 0** (clear the last one or two findings so the category drops out: Structure or Error handling saves 0.94, Build or Docs 0.47), then changes that clear several categories at once.
-8. **Check the rubric side too** (see the profile's "The final grade"): every deliverable linked and short enough to be read whole, the "one improvement beyond the brief" named under its own heading, behaviour deviations listed, and the original program kept in the repo when the brief asks for preserved behaviour.
+   List the skim findings first: these are the likely citations, especially those matching R-rules with `Seen` ≥ 1. Then, under **Deep findings**, everything the skim wouldn't surface (bugs found by running, subtle paths, standards violations), marked "deep". Tie each finding to an R-rule or § where one applies. Never drop a real finding because the grader probably won't see it: it reliably cites whatever is most visible, and fixing the top items makes the next ones the most visible.
+7. **Fixes, in order:** Level 2 triggers in either pass first (each saves that category's weight again), then categories close to Level 0 in the skim pass, then deep findings that change behaviour, then the rest. Also point out where a likely misreading can be headed off cheaply (list the required order of work as commit hashes oldest-first in the README; join futures inside the `try` so nobody thinks they're read after `close()`).
+8. **Check the rubric side too** (see the profile's "The final grade"): every deliverable linked and short enough to be read whole, the "one improvement beyond the brief" named under its own heading in the README, behaviour deviations listed, and the original program kept in the repo when the brief asks for preserved behaviour.
+9. **Ready for the real check** when neither pass has a Level 2 left and the skim pass has emptied every category it can. Say how far Worst case sits from Expected; a wide gap means real issues the grader may find on another day.
 
 ### readme
 1. Read the code, config, and brief. Run the build and tests if possible to confirm commands and numbers.
@@ -122,7 +117,7 @@ Act as the Professional Hygiene Check. The output has two jobs that pull in diff
 3. `fix`.
 4. `readme` (or check the existing one against step 2 of that command), then `ai-log`.
 5. Go through `pre-submit-checklist.md` item by item against the actual files.
-6. `grade`, and report the result plus anything you couldn't verify. Tell the user it's ready for the real check only when the mock grade has no Level 2 left and every category that could reach Level 0 has been emptied.
+6. `grade`, and report both numbers plus anything you couldn't verify. Tell the user it's ready for the real check only when neither pass has a Level 2 left and the skim pass has emptied every category it can.
 
 ## Core rules (always apply)
 
